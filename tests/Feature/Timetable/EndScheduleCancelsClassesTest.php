@@ -60,3 +60,14 @@ it("leaves other weekly classes' sessions alone", function () {
 
     expect($otherClass->fresh()->isCancelled())->toBeFalse();
 });
+
+it('cancels a class early on the day after the last, in the studio timezone', function () {
+    $studio = Studio::factory()->create(['timezone' => 'Pacific/Auckland']);
+    $schedule = ClassSchedule::factory()->for($studio)->create(['starts_on' => '2027-01-01']);
+    $earlyNextDay = generatedClass($schedule, $studio, '2027-01-21 07:00');
+
+    $this->actingAs(memberOf($studio, StudioRole::Owner))
+        ->post(route('studios.schedules.end', [$studio, $schedule]), ['ends_on' => '2027-01-20']);
+
+    expect($earlyNextDay->fresh()->isCancelled())->toBeTrue();
+});

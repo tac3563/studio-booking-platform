@@ -111,3 +111,14 @@ it('gives a JSON 404 for a studio that does not exist', function () {
         ->assertNotFound()
         ->assertJsonStructure(['message']);
 });
+
+it("uses the studio's own midnight for the dates asked for", function () {
+    $studio = Studio::factory()->create(['timezone' => 'Pacific/Auckland']);
+    apiSessionAt($studio, '2027-02-01 07:00');
+    apiSessionAt($studio, '2027-02-02 07:00');
+
+    $this->getJson("/api/studios/{$studio->slug}/sessions?from=2027-02-01&to=2027-02-01")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.starts_at', '2027-01-31T18:00:00+00:00');
+});

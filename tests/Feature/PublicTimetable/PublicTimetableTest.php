@@ -95,3 +95,15 @@ it('marks cancelled classes', function () {
 it('gives a 404 for a studio that does not exist', function () {
     $this->get('/studios/nowhere/timetable')->assertNotFound();
 });
+
+it("uses the studio's own midnight for the start and end of the week", function () {
+    // Monday 07:00 in Auckland is Sunday evening in UTC.
+    $studio = Studio::factory()->create(['timezone' => 'Pacific/Auckland']);
+    sessionAt($studio, '2027-01-11 07:00', ['name' => 'This Monday']);
+    sessionAt($studio, '2027-01-18 07:00', ['name' => 'Next Monday']);
+
+    $this->get(route('timetable.show', $studio))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('days.0.sessions', 1)
+            ->has('days.6.sessions', 0));
+});
