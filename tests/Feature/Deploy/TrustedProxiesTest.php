@@ -44,11 +44,15 @@ it("ignores X-Forwarded-For from a proxy it doesn't trust", function () {
 });
 
 it('reads a comma-separated list of proxies', function () {
-    putenv('TRUSTED_PROXIES=10.0.0.0/8, 192.168.1.1');
+    // Laravel reads $_SERVER and $_ENV before getenv(), so set all three.
+    $value = '10.0.0.0/8, 192.168.1.1';
+    [$_SERVER['TRUSTED_PROXIES'], $_ENV['TRUSTED_PROXIES']] = [$value, $value];
+    putenv("TRUSTED_PROXIES={$value}");
 
     try {
         expect((require config_path('trustedproxy.php'))['proxies'])->toBe(['10.0.0.0/8', '192.168.1.1']);
     } finally {
+        unset($_SERVER['TRUSTED_PROXIES'], $_ENV['TRUSTED_PROXIES']);
         putenv('TRUSTED_PROXIES');
     }
 });
