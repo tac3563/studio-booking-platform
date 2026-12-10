@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 Schedule::command('timetable:generate')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('bookings:send-reminders')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('queue:report-failed --minutes=60')->hourly();
+// A week is long enough to investigate and retry.
+Schedule::command('queue:prune-failed --hours=168')->daily();
