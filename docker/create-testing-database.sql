@@ -1,0 +1,1 @@
+CREATE DATABASE studio_booking_testing;

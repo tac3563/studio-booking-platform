@@ -1,0 +1,57 @@
+/* Daylight: a calm sage ground, white surfaces, one teal accent, and amber only for "nearly full".
+   Manrope throughout, heavy for headings and numbers. */
+
+@theme {
+    --color-sage-50: #f6f8f7;
+    --color-sage-100: #e7ecea;
+    --color-sage-200: #e2e8e6;
+    --color-sage-300: #cfdad7;
+    --color-sage-400: #b9cbc6;
+    --color-sage-500: #8a9692;
+    --color-sage-600: #56625f;
+    --color-sage-700: #3b4744;
+    --color-sage-800: #27312f;
+    --color-sage-900: #17211f;
+    --color-sage-950: #0e1513;
+
+    --color-teal-50: #e7f3f1;
+    --color-teal-200: #8ccfc5;
+    --color-teal-300: #8fb9b2;
+    --color-teal-700: #0f766e;
+    --color-teal-800: #115e59;
+
+    --color-amber-50: #fdf0e1;
+    --color-amber-700: #b45309;
+    --color-amber-800: #9a3412;
+
+    --color-red-300: #f2a7a7;
+    --color-red-700: #b91c1c;
+
+    /* Radii: small controls, buttons and inputs, cards and panels. Pills use rounded-full. */
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    --shadow-card: 0 4px 14px rgb(23 33 31 / 0.06);
+    --shadow-raised: 0 8px 24px rgb(23 33 31 / 0.2);
+
+    --tracking-heading: -0.02em;
+    --tracking-display: -0.03em;
+    --tracking-label: 0.08em;
+
+    /* A comfortable line length for paragraphs. */
+    --container-measure: 60ch;
+
+    /* The gap between columns, for gap-column and the row and column utilities. */
+    --spacing-column: clamp(16px, 3vw, 32px);
+    --spacing-gutter: clamp(16px, 4vw, 24px);
+    --spacing-section: clamp(56px, 8vw, 112px);
+}
+
+/* The font comes from the Vite fonts plugin, which sets --font-manrope on the page. */
+@theme inline {
+    --font-sans:
+        var(--font-manrope), ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+}
