@@ -14,6 +14,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'Home':
+            case name.startsWith('timetable/'):
                 return SiteLayout;
             case name.startsWith('auth/'):
             case name.startsWith('invitations/'):

@@ -1,0 +1,30 @@
+export type PublicStudio = {
+    name: string;
+    slug: string;
+    timezone: string;
+};
+
+export type TimetableWeek = {
+    start: string;
+    label: string;
+    previous: string;
+    next: string;
+    isCurrent: boolean;
+};
+
+export type TimetableSession = {
+    id: number;
+    startsAt: string;
+    endsAt: string;
+    durationMinutes: number;
+    classTypeName: string;
+    instructorName: string | null;
+    capacity: number;
+    cancelled: boolean;
+};
+
+export type TimetableDay = {
+    date: string;
+    label: string;
+    sessions: TimetableSession[];
+};

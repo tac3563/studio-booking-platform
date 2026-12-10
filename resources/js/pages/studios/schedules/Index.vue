@@ -9,6 +9,7 @@ import { isoWeekdays, weekdayName } from '@/lib/weekdays';
 import { dashboard } from '@/routes';
 import { create, index } from '@/routes/studios/schedules';
 import { edit as settings } from '@/routes/studios/settings';
+import { show as publicTimetable } from '@/routes/timetable';
 import type { ClassScheduleSummary, CurrentStudio } from '@/types';
 
 const props = defineProps<{
@@ -63,12 +64,23 @@ setLayoutProps({
                     }}
                 </p>
             </div>
-            <Button as-child class="h-11 rounded-lg px-5 font-bold">
-                <Link :href="create(studio.slug)">
-                    <Plus />
-                    {{ trans('Add a weekly class') }}
-                </Link>
-            </Button>
+            <div class="flex flex-wrap gap-3">
+                <Button
+                    as-child
+                    variant="outline"
+                    class="h-11 rounded-lg px-5 font-bold"
+                >
+                    <Link :href="publicTimetable(studio.slug)">
+                        {{ trans('View public timetable') }}
+                    </Link>
+                </Button>
+                <Button as-child class="h-11 rounded-lg px-5 font-bold">
+                    <Link :href="create(studio.slug)">
+                        <Plus />
+                        {{ trans('Add a weekly class') }}
+                    </Link>
+                </Button>
+            </div>
         </div>
 
         <div
