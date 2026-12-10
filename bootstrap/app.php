@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        $middleware->validateCsrfTokens(except: ['stripe/webhook']);
+
         // Set the current studio before binding, so studio-owned models bind within it.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentStudio::class);
 
