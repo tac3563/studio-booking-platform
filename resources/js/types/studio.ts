@@ -28,3 +28,12 @@ export type StudioMember = {
     roleLabel: string;
     joinedAt: string | null;
 };
+
+export type StaffInvitationStatus = 'pending' | 'expired' | 'accepted';
+
+export type StaffInvitationDetails = {
+    studioName: string;
+    email: string;
+    invitedBy: string | null;
+    status: StaffInvitationStatus;
+};

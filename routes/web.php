@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
+use App\Http\Controllers\Invitations\StaffInvitationController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioMemberController;
 use App\Http\Controllers\Studios\StudioSettingsController;
@@ -8,6 +10,14 @@ use App\Http\Middleware\SetCurrentStudio;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Home')->name('home');
+
+// Signed links from the invitation email. Viewing works signed out; accepting needs the invited account.
+Route::get('invitations/{invitation}', [StaffInvitationController::class, 'show'])
+    ->middleware('signed')
+    ->name('invitations.show');
+Route::post('invitations/{invitation}/accept', [StaffInvitationAcceptanceController::class, 'store'])
+    ->middleware(['signed', 'auth', 'verified'])
+    ->name('invitations.accept');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
