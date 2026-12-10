@@ -22,7 +22,7 @@ const page = usePage();
                     :href="home()"
                     :aria-label="trans(':name home', { name: page.props.name })"
                 >
-                    <SiteLogo />
+                    <SiteLogo hide-name-on-mobile />
                 </Link>
                 <nav
                     :aria-label="trans('Account')"
