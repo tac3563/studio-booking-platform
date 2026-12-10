@@ -20,7 +20,7 @@ class ClassScheduleController extends Controller
     {
         $today = now($studio->timezone)->toDateString();
 
-        // Ended schedules drop off; their sessions stay on the timetable they were generated for.
+        // Ended schedules drop off. Their classes up to the last day stay on the timetable.
         $schedules = ClassSchedule::query()
             ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
             ->with(['classType:id,name', 'instructor:id,name'])
