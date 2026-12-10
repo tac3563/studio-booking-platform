@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Credits\MemberCreditController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
@@ -49,6 +50,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('members', [StudioMemberController::class, 'index'])
                 ->can('viewMembers', 'studio')
                 ->name('members.index');
+            Route::post('members/{member}/credits', [MemberCreditController::class, 'store'])
+                ->can('grantCredits', 'studio')
+                ->name('members.credits.store');
 
             Route::post('invitations', [StudioInvitationController::class, 'store'])
                 ->can('invite', 'studio')

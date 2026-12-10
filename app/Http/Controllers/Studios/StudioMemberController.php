@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Studios;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Credits\GrantCreditsRequest;
 use App\Models\StaffInvitation;
 use App\Models\StudioMembership;
+use App\Queries\Credits\CreditBalance;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StudioMemberController extends Controller
 {
-    public function index(): Response
+    public function index(CreditBalance $creditBalance): Response
     {
+        $balances = $creditBalance->ofEveryone();
+
         // Scoped to the current studio by BelongsToStudio, so no studio_id filter here.
         $members = StudioMembership::query()
             ->with('user:id,name,email')
@@ -25,6 +29,7 @@ class StudioMemberController extends Controller
                 'role' => $membership->role->value,
                 'roleLabel' => $membership->role->label(),
                 'joinedAt' => $membership->created_at?->toDateString(),
+                'credits' => $balances[$membership->user_id] ?? 0,
             ]);
 
         // Scoped to the current studio as well. Expired ones stay listed so owners can re-send.
@@ -46,6 +51,7 @@ class StudioMemberController extends Controller
             'members' => $members,
             'invitations' => $invitations,
             'invitationLifetimeDays' => StaffInvitation::LIFETIME_DAYS,
+            'maxGrantedCredits' => GrantCreditsRequest::MAX_CREDITS,
         ]);
     }
 }
