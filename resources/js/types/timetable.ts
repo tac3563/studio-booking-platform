@@ -37,3 +37,21 @@ export type TimetableFilters = {
     classType: number | null;
     instructor: number | null;
 };
+
+export type StudioSession = {
+    id: number;
+    startsAt: string;
+    classTypeName: string;
+    instructorName: string | null;
+    capacity: number;
+    placesTaken: number;
+    waiting: number;
+    cancelled: boolean;
+    started: boolean;
+};
+
+export type StudioSessionDay = {
+    date: string;
+    label: string;
+    sessions: StudioSession[];
+};
