@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
+import InviteInstructorForm from '@/components/studios/InviteInstructorForm.vue';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/studios/members';
 import { edit } from '@/routes/studios/settings';
@@ -8,6 +9,7 @@ import type { CurrentStudio, StudioMember } from '@/types';
 
 defineProps<{
     members: StudioMember[];
+    invitationLifetimeDays: number;
 }>();
 
 // Only rendered on /s/ routes, where SetCurrentStudio has set the studio.
@@ -34,6 +36,12 @@ setLayoutProps({
                 })
             }}
         </p>
+
+        <InviteInstructorForm
+            class="mt-8 max-w-2xl"
+            :studio-slug="studio.slug"
+            :lifetime-days="invitationLifetimeDays"
+        />
 
         <div
             class="mt-8 overflow-x-auto rounded-xl border border-border bg-card"
