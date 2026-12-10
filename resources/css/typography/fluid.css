@@ -1,0 +1,11 @@
+/* Scales font size from --type-min at 375px to --type-max at 1440px, in pixels without units. */
+@utility type-fluid {
+    font-size: clamp(
+        calc(var(--type-min) * 0.0625rem),
+        calc(
+            var(--type-min) * 0.0625rem + (var(--type-max) - var(--type-min)) *
+                (100vw - 23.4375rem) / 1065
+        ),
+        calc(var(--type-max) * 0.0625rem)
+    );
+}
