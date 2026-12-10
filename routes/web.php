@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
+use App\Http\Controllers\PublicTimetable\PublicTimetableController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
 use App\Http\Controllers\Studios\StudioMemberController;
@@ -14,6 +15,8 @@ use App\Http\Middleware\SetCurrentStudio;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Home')->name('home');
+
+Route::get('studios/{studio}/timetable', PublicTimetableController::class)->name('timetable.show');
 
 // Signed links from the invitation email. Viewing works signed out; accepting needs the invited account.
 Route::get('invitations/{invitation}', [StaffInvitationController::class, 'show'])
