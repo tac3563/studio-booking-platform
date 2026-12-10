@@ -129,7 +129,7 @@ class DemoStudioSeeder extends Seeder
             // Most joined before the history starts; a few joined recently, so the overview has new members.
             ->each(fn (User $member, int $index) => $this->join($studio, $member, StudioRole::Member, $index < self::MEMBERS_PER_STUDIO - 5
                 ? $this->randomTimeBetween($historyStart->subWeeks(8), $historyStart)
-                : $this->randomTimeBetween($now->subDays(10), $now->subHour())));
+                : $this->randomTimeBetween($now->subDays(4), $now->subHour())));
 
         $types = collect($classTypes)->map(fn (array $type): ClassType => ClassType::create([
             'studio_id' => $studio->id,
