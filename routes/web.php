@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Bookings\ClassSessionBookingController;
 use App\Http\Controllers\Credits\CreditHistoryController;
 use App\Http\Controllers\Credits\MemberCreditController;
 use App\Http\Controllers\DashboardController;
@@ -42,6 +43,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('studios.')
         ->group(function () {
             Route::get('credits', [CreditHistoryController::class, 'index'])->name('credits.index');
+            Route::post('sessions/{session}/bookings', [ClassSessionBookingController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('sessions.bookings.store');
 
             Route::get('settings', [StudioSettingsController::class, 'edit'])
                 ->can('update', 'studio')
