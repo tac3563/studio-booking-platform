@@ -10,6 +10,7 @@ import {
     Dumbbell,
     FolderGit2,
     LayoutGrid,
+    Presentation,
     Settings,
     Users,
 } from '@lucide/vue';
@@ -37,6 +38,7 @@ import { index as studioMembers } from '@/routes/studios/members';
 import { index as studioSchedules } from '@/routes/studios/schedules';
 import { index as studioSessions } from '@/routes/studios/sessions';
 import { edit as studioSettings } from '@/routes/studios/settings';
+import { index as studioTeaching } from '@/routes/studios/teaching';
 import type { NavItem } from '@/types';
 
 const page = usePage();
@@ -67,6 +69,14 @@ const mainNavItems = computed<NavItem[]>(() => {
         href: studioCredits(studio.slug),
         icon: Coins,
     });
+
+    if (studio.role !== 'member') {
+        items.push({
+            title: trans('Your classes'),
+            href: studioTeaching(studio.slug),
+            icon: Presentation,
+        });
+    }
 
     if (studio.role !== 'owner') {
         return items;
