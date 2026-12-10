@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { Form, Link, usePage } from '@inertiajs/vue3';
-import { trans } from 'laravel-vue-i18n';
+import { trans, transChoice } from 'laravel-vue-i18n';
 import StudioMembershipController from '@/actions/App/Http/Controllers/Studios/StudioMembershipController';
 import { Button } from '@/components/ui/button';
 import { login, register } from '@/routes';
+import { index as creditHistory } from '@/routes/studios/credits';
 
 defineProps<{
     studioSlug: string;
     studioName: string;
     isMember: boolean;
+    credits: number | null;
 }>();
 
 const page = usePage();
@@ -26,12 +28,22 @@ const page = usePage();
                     : trans('Join :name', { name: studioName })
             }}
         </h2>
-        <p class="mt-1 copy-sm text-muted-foreground">
+        <p v-if="isMember" class="mt-1 copy-sm text-muted-foreground">
             {{
-                isMember
-                    ? trans('Booking classes is coming soon.')
-                    : trans('Members can book classes with their credits.')
+                transChoice(
+                    'You have :count credit. Each one books a class.|You have :count credits. Each one books a class.',
+                    credits ?? 0,
+                    { count: String(credits ?? 0) },
+                )
             }}
+            <Link
+                :href="creditHistory(studioSlug)"
+                class="font-bold text-primary underline underline-offset-4"
+                >{{ trans('See your credits') }}</Link
+            >
+        </p>
+        <p v-else class="mt-1 copy-sm text-muted-foreground">
+            {{ trans('Members can book classes with their credits.') }}
         </p>
 
         <Form

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import SiteFooter from '@/components/site/SiteFooter.vue';
 import SiteHeader from '@/components/site/SiteHeader.vue';
+import { Toaster } from '@/components/ui/sonner';
 </script>
 
 <template>
@@ -10,5 +11,6 @@ import SiteHeader from '@/components/site/SiteHeader.vue';
             <slot />
         </main>
         <SiteFooter />
+        <Toaster />
     </div>
 </template>

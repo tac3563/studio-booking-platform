@@ -41,6 +41,7 @@ it("lists a studio's sessions for the next week by default", function () {
             'starts_at' => '2027-01-13T18:30:00+00:00',
             'ends_at' => '2027-01-13T19:45:00+00:00',
             'capacity' => 22,
+            'places_left' => 22,
             'cancelled' => false,
         ])
         ->assertJsonPath('meta', [

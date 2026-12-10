@@ -3,6 +3,7 @@
 namespace App\Queries\Credits;
 
 use App\Models\CreditLedgerEntry;
+use App\Models\Studio;
 use App\Models\User;
 
 /**
@@ -13,6 +14,17 @@ class CreditBalance
     public function of(User $user): int
     {
         return (int) CreditLedgerEntry::query()
+            ->where('user_id', $user->id)
+            ->sum('amount');
+    }
+
+    /**
+     * The same balance for pages outside a studio's routes, like the public timetable, which have no current studio.
+     */
+    public function inStudio(Studio $studio, User $user): int
+    {
+        return (int) CreditLedgerEntry::withoutGlobalScopes()
+            ->whereBelongsTo($studio)
             ->where('user_id', $user->id)
             ->sum('amount');
     }

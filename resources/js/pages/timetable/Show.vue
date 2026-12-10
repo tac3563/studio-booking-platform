@@ -23,6 +23,7 @@ const props = defineProps<{
     classTypes: ScheduleOption[];
     instructors: ScheduleOption[];
     isMember: boolean;
+    credits: number | null;
 }>();
 
 function weekQuery(weekStart: string): Record<string, string> {
@@ -118,6 +119,7 @@ function weekQuery(weekStart: string): Record<string, string> {
                         :studio-slug="studio.slug"
                         :studio-name="studio.name"
                         :is-member="isMember"
+                        :credits="credits"
                     />
                 </div>
             </div>
@@ -149,7 +151,11 @@ function weekQuery(weekStart: string): Record<string, string> {
                         class="mt-3 flex flex-col gap-3"
                     >
                         <li v-for="session in day.sessions" :key="session.id">
-                            <TimetableSessionCard :session="session" />
+                            <TimetableSessionCard
+                                :session="session"
+                                :studio-slug="studio.slug"
+                                :can-book="isMember"
+                            />
                         </li>
                     </ul>
                     <p v-else class="mt-2 copy-sm text-muted-foreground">
