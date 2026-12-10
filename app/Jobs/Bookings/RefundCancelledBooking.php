@@ -47,7 +47,7 @@ class RefundCancelledBooking implements ShouldQueue
         $currentStudio->set($studio, StudioRole::Owner);
 
         DB::transaction(function () use ($booking, $studio): void {
-            $booking = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+            $booking = Booking::query()->with('user')->lockForUpdate()->findOrFail($booking->id);
 
             if ($booking->status !== BookingStatus::Booked) {
                 return;
