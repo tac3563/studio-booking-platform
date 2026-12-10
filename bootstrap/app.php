@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Set the current studio before binding, so studio-owned models bind within it.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentStudio::class);
 
+        // Every API route uses the 'api' limiter from AppServiceProvider.
+        $middleware->throttleApi();
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
