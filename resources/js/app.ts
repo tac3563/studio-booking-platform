@@ -44,7 +44,8 @@ void createInertiaApp({
         });
     },
     progress: {
-        color: '#4B5563',
+        // Daylight's teal-700: the progress bar sits outside the CSS theme.
+        color: '#0F766E',
     },
 });
 

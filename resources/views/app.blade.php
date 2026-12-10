@@ -19,14 +19,14 @@
             })();
         </script>
 
-        {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+        {{-- Matches --background in app.css, so there's no flash before the stylesheet loads --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #f6f8f7;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #0e1513;
             }
         </style>
 

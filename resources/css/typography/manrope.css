@@ -1,0 +1,87 @@
+@utility heading-xl {
+    --type-min: 40;
+    --type-max: 64;
+    @apply type-fluid;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+}
+
+@utility heading-lg {
+    --type-min: 30;
+    --type-max: 40;
+    @apply type-fluid;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+}
+
+@utility heading-md {
+    --type-min: 22;
+    --type-max: 26;
+    @apply type-fluid;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-heading);
+}
+
+@utility heading-sm {
+    --type-min: 18;
+    --type-max: 20;
+    @apply type-fluid;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+@utility heading-xs {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+@utility copy-lg {
+    --type-min: 17;
+    --type-max: 20;
+    @apply type-fluid;
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+@utility copy-md {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+@utility copy-sm {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+@utility copy-xs {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+@utility copy-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+}
+
+/* Big figures: credit balances and dashboard totals. */
+@utility copy-stat {
+    --type-min: 32;
+    --type-max: 40;
+    @apply type-fluid;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: var(--tracking-heading);
+    font-variant-numeric: tabular-nums;
+}
