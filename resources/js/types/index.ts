@@ -4,3 +4,4 @@ export * from './studio';
 export * from './ui';
 export * from './timetable';
 export * from './credits';
+export * from './bookings';

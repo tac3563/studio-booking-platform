@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Form } from '@inertiajs/vue3';
+import { Form, Link } from '@inertiajs/vue3';
 import { trans, transChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import ClassSessionBookingController from '@/actions/App/Http/Controllers/Bookings/ClassSessionBookingController';
 import { Button } from '@/components/ui/button';
+import { index as bookings } from '@/routes/studios/bookings';
 import type { TimetableSession } from '@/types';
 
 const props = defineProps<{
@@ -78,12 +79,14 @@ const bookable = computed(
                         : trans('Full')
                 }}
             </p>
-            <p
+            <Link
                 v-if="session.booked"
+                :href="bookings(studioSlug)"
                 class="rounded-full bg-accent px-3 py-1 copy-xs font-bold text-accent-foreground"
+                :aria-label="trans('Booked. See your bookings to cancel.')"
             >
                 {{ trans('Booked') }}
-            </p>
+            </Link>
             <Form
                 v-else-if="bookable"
                 v-bind="

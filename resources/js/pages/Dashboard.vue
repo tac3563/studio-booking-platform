@@ -5,6 +5,7 @@ import { trans } from 'laravel-vue-i18n';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { create } from '@/routes/studios';
+import { index as bookings } from '@/routes/studios/bookings';
 import { index as credits } from '@/routes/studios/credits';
 import { index as members } from '@/routes/studios/members';
 import { edit as settings } from '@/routes/studios/settings';
@@ -81,6 +82,11 @@ defineProps<{
                     <Button as-child variant="outline" size="sm">
                         <Link :href="timetable(studio.slug)">{{
                             trans('Timetable')
+                        }}</Link>
+                    </Button>
+                    <Button as-child variant="outline" size="sm">
+                        <Link :href="bookings(studio.slug)">{{
+                            trans('Bookings')
                         }}</Link>
                     </Button>
                     <Button as-child variant="outline" size="sm">
