@@ -6,6 +6,7 @@ use App\Http\Controllers\Bookings\ClassSessionBookingController;
 use App\Http\Controllers\Credits\CreditHistoryController;
 use App\Http\Controllers\Credits\MemberCreditController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Demo\DemoLoginController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
 use App\Http\Controllers\Payments\CreditPackCheckoutController;
@@ -133,6 +134,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::post('demo-login/{role}', [DemoLoginController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('demo-login.store');
 
 // Signed by Stripe rather than a CSRF token or a login.
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
