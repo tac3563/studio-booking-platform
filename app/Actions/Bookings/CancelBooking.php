@@ -5,6 +5,7 @@ namespace App\Actions\Bookings;
 use App\Enums\BookingStatus;
 use App\Enums\CreditReason;
 use App\Exceptions\CancellationRefusedException;
+use App\Jobs\Waitlist\FillPlacesFromWaitlist;
 use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\CreditLedgerEntry;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Cancels a member's booking. Before the studio's cancellation window the credit is
- * refunded; inside it, the studio keeps the credit.
+ * refunded; inside it, the studio keeps the credit. The freed place goes to the waitlist.
  */
 class CancelBooking
 {
@@ -38,6 +39,7 @@ class CancelBooking
             }
 
             $booking->update(['status' => BookingStatus::Cancelled, 'cancelled_at' => now()]);
+            FillPlacesFromWaitlist::dispatch($session->id)->afterCommit();
 
             if (now()->greaterThanOrEqualTo($session->refundDeadline($studio))) {
                 return false;
