@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property BookingStatus $status
  * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable|null $reminder_sent_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ClassSession $session
@@ -63,6 +64,7 @@ class Booking extends Model
         return [
             'status' => BookingStatus::class,
             'cancelled_at' => 'immutable_datetime',
+            'reminder_sent_at' => 'immutable_datetime',
         ];
     }
 }
