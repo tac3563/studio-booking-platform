@@ -7,6 +7,7 @@ use App\Models\ClassSession;
 use App\Models\ClassType;
 use App\Models\Studio;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
@@ -91,6 +92,9 @@ it('renders the email', function () {
         ->assertSeeInHtml('https://example.test/bookings');
 });
 
-it('runs every 15 minutes', function () {
-    $this->artisan('schedule:list')->expectsOutputToContain('bookings:send-reminders');
+it('runs every hour', function () {
+    $reminders = collect(app(Schedule::class)->events())
+        ->sole(fn ($event) => str_contains((string) $event->command, 'bookings:send-reminders'));
+
+    expect($reminders->expression)->toBe('0 * * * *');
 });
