@@ -69,6 +69,14 @@ class ClassSession extends Model
     }
 
     /**
+     * @return HasMany<WaitlistEntry, $this>
+     */
+    public function waitlistEntries(): HasMany
+    {
+        return $this->hasMany(WaitlistEntry::class);
+    }
+
+    /**
      * @return BelongsTo<ClassSchedule, $this>
      */
     public function schedule(): BelongsTo
