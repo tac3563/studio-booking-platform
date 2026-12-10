@@ -7,6 +7,7 @@ use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
 use App\Http\Controllers\Studios\StudioMemberController;
 use App\Http\Controllers\Studios\StudioSettingsController;
+use App\Http\Controllers\Timetable\ClassTypeController;
 use App\Http\Middleware\SetCurrentStudio;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->can('invite', 'studio')
                 ->middleware('throttle:20,1')
                 ->name('invitations.store');
+
+            Route::resource('class-types', ClassTypeController::class)
+                ->only(['index', 'create', 'store', 'edit', 'update'])
+                ->parameters(['class-types' => 'classType'])
+                ->middleware('can:manageTimetable,studio');
         });
 });
 
