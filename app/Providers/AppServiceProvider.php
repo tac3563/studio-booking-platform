@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Studio;
+use App\Support\CurrentStudio;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(CurrentStudio::class);
     }
 
     /**
@@ -24,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Bind {studio} on every route, not only where the controller asks for it,
+        // so SetCurrentStudio always receives a model.
+        Route::model('studio', Studio::class);
     }
 
     /**

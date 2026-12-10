@@ -1,11 +1,36 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Studios\StudioController;
+use App\Http\Controllers\Studios\StudioMemberController;
+use App\Http\Controllers\Studios\StudioSettingsController;
+use App\Http\Middleware\SetCurrentStudio;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Home')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('studios/create', [StudioController::class, 'create'])->name('studios.create');
+    Route::post('studios', [StudioController::class, 'store'])->name('studios.store');
+
+    // /s/{studio} itself is kept for the public timetable.
+    Route::prefix('s/{studio}')
+        ->middleware(SetCurrentStudio::class)
+        ->name('studios.')
+        ->group(function () {
+            Route::get('settings', [StudioSettingsController::class, 'edit'])
+                ->can('update', 'studio')
+                ->name('settings.edit');
+            Route::patch('settings', [StudioSettingsController::class, 'update'])
+                ->can('update', 'studio')
+                ->name('settings.update');
+
+            Route::get('members', [StudioMemberController::class, 'index'])
+                ->can('viewMembers', 'studio')
+                ->name('members.index');
+        });
 });
 
 require __DIR__.'/settings.php';
