@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\StaffInvitation;
 use App\Models\Studio;
 use App\Support\CurrentStudio;
 use Carbon\CarbonImmutable;
@@ -31,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
         // Bind {studio} on every route, not only where the controller asks for it,
         // so SetCurrentStudio always receives a model.
         Route::model('studio', Studio::class);
+
+        // Invitees aren't in the studio yet, so there's no current studio to scope by.
+        // The signed link is what grants access to the invitation.
+        Route::bind('invitation', fn (string $id): StaffInvitation => StaffInvitation::withoutGlobalScopes()->findOrFail($id));
     }
 
     /**

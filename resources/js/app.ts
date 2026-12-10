@@ -16,6 +16,7 @@ void createInertiaApp({
             case name === 'Home':
                 return SiteLayout;
             case name.startsWith('auth/'):
+            case name.startsWith('invitations/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
