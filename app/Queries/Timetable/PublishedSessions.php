@@ -19,12 +19,19 @@ class PublishedSessions
      *
      * @return Collection<int, ClassSession>
      */
-    public function between(Studio $studio, CarbonImmutable $from, CarbonImmutable $until): Collection
-    {
+    public function between(
+        Studio $studio,
+        CarbonImmutable $from,
+        CarbonImmutable $until,
+        ?int $classTypeId = null,
+        ?int $instructorId = null,
+    ): Collection {
         return ClassSession::withoutGlobalScopes()
             ->whereBelongsTo($studio)
             ->where('starts_at', '>=', $from)
             ->where('starts_at', '<', $until)
+            ->when($classTypeId !== null, fn ($query) => $query->where('class_type_id', $classTypeId))
+            ->when($instructorId !== null, fn ($query) => $query->where('instructor_id', $instructorId))
             ->with([
                 'classType' => fn ($query) => $query->withoutGlobalScopes()->select(['id', 'name']),
                 'instructor:id,name',

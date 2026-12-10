@@ -28,3 +28,8 @@ export type TimetableDay = {
     label: string;
     sessions: TimetableSession[];
 };
+
+export type TimetableFilters = {
+    classType: number | null;
+    instructor: number | null;
+};

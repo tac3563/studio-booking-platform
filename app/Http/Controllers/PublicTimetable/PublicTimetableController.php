@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\PublicTimetable;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClassSchedule;
 use App\Models\ClassSession;
+use App\Models\ClassType;
 use App\Models\Studio;
+use App\Models\User;
 use App\Queries\Timetable\PublishedSessions;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -17,7 +20,9 @@ class PublicTimetableController extends Controller
     public function __invoke(Request $request, Studio $studio, PublishedSessions $publishedSessions): Response
     {
         $weekStart = $this->weekStart($request->query('week'), $studio->timezone);
-        $sessions = $publishedSessions->between($studio, $weekStart, $weekStart->addWeek());
+        $classTypeId = $this->idFrom($request->query('class_type'));
+        $instructorId = $this->idFrom($request->query('instructor'));
+        $sessions = $publishedSessions->between($studio, $weekStart, $weekStart->addWeek(), $classTypeId, $instructorId);
 
         $days = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $sessions, $studio): array {
             $day = $weekStart->addDays($offset);
@@ -54,7 +59,29 @@ class PublicTimetableController extends Controller
                 'isCurrent' => $weekStart->equalTo(CarbonImmutable::now($studio->timezone)->startOfWeek(CarbonInterface::MONDAY)),
             ],
             'days' => $days,
+            'filters' => [
+                'classType' => $classTypeId,
+                'instructor' => $instructorId,
+            ],
+            'classTypes' => ClassType::withoutGlobalScopes()
+                ->whereBelongsTo($studio)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            // People who teach a weekly class here, so owners who don't teach aren't listed.
+            'instructors' => User::query()
+                ->whereIn('id', ClassSchedule::withoutGlobalScopes()->whereBelongsTo($studio)->whereNotNull('instructor_id')->select('instructor_id'))
+                ->orderBy('name')
+                ->get(['id', 'name']),
         ]);
+    }
+
+    private function idFrom(mixed $value): ?int
+    {
+        if (! is_string($value) || ! ctype_digit($value)) {
+            return null;
+        }
+
+        return (int) $value;
     }
 
     private function weekStart(mixed $week, string $timezone): CarbonImmutable

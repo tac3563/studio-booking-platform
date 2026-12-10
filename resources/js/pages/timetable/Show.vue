@@ -2,16 +2,40 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
+import TimetableFilters from '@/components/timetable/TimetableFilters.vue';
 import TimetableSessionCard from '@/components/timetable/TimetableSessionCard.vue';
 import { Button } from '@/components/ui/button';
 import { show } from '@/routes/timetable';
-import type { PublicStudio, TimetableDay, TimetableWeek } from '@/types';
+import type {
+    PublicStudio,
+    ScheduleOption,
+    TimetableDay,
+    TimetableFilters as Filters,
+    TimetableWeek,
+} from '@/types';
 
-defineProps<{
+const props = defineProps<{
     studio: PublicStudio;
     week: TimetableWeek;
     days: TimetableDay[];
+    filters: Filters;
+    classTypes: ScheduleOption[];
+    instructors: ScheduleOption[];
 }>();
+
+function weekQuery(weekStart: string): Record<string, string> {
+    const query: Record<string, string> = { week: weekStart };
+
+    if (props.filters.classType !== null) {
+        query.class_type = String(props.filters.classType);
+    }
+
+    if (props.filters.instructor !== null) {
+        query.instructor = String(props.filters.instructor);
+    }
+
+    return query;
+}
 </script>
 
 <template>
@@ -47,7 +71,7 @@ defineProps<{
                             <Link
                                 :href="
                                     show(studio.slug, {
-                                        query: { week: week.previous },
+                                        query: weekQuery(week.previous),
                                     })
                                 "
                                 :aria-label="trans('Previous week')"
@@ -73,7 +97,7 @@ defineProps<{
                             <Link
                                 :href="
                                     show(studio.slug, {
-                                        query: { week: week.next },
+                                        query: weekQuery(week.next),
                                     })
                                 "
                                 :aria-label="trans('Next week')"
@@ -84,6 +108,18 @@ defineProps<{
                         </Button>
                     </div>
                 </nav>
+            </div>
+
+            <div class="row mt-8 flex flex-wrap">
+                <div class="w-full column lg:w-8/12">
+                    <TimetableFilters
+                        :studio-slug="studio.slug"
+                        :week-start="week.start"
+                        :filters="filters"
+                        :class-types="classTypes"
+                        :instructors="instructors"
+                    />
+                </div>
             </div>
 
             <div class="row mt-10 flex flex-wrap gap-y-10">
