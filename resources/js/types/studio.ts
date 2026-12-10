@@ -95,3 +95,12 @@ export type StudioWeekOverview = {
     sales: { count: number; credits: number; total: string };
     newMembers: number;
 };
+
+export type ClassTypeFill = {
+    id: number;
+    name: string;
+    classes: number;
+    capacity: number;
+    placesBooked: number;
+    percentFull: number;
+};

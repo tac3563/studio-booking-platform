@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\CreditPack;
 use App\Models\Studio;
+use App\Queries\Reports\FillByClassType;
 use App\Queries\Reports\StudioWeekSummary;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Number;
@@ -13,9 +14,12 @@ use Inertia\Response;
 
 class StudioOverviewController extends Controller
 {
-    public function index(Studio $studio, StudioWeekSummary $studioWeekSummary): Response
+    public const FILL_WEEKS = 4;
+
+    public function index(Studio $studio, StudioWeekSummary $studioWeekSummary, FillByClassType $fillByClassType): Response
     {
-        $week = $studioWeekSummary->for($studio, CarbonImmutable::now());
+        $now = CarbonImmutable::now();
+        $week = $studioWeekSummary->for($studio, $now);
 
         return Inertia::render('studios/overview/Index', [
             'week' => [
@@ -32,6 +36,12 @@ class StudioOverviewController extends Controller
                 ],
                 'newMembers' => $week['newMembers'],
             ],
+            // Classes that have already run, so the fill is final rather than still filling up.
+            'fillByClassType' => array_map(fn (array $row): array => [
+                ...$row,
+                'percentFull' => (int) round($row['placesBooked'] / $row['capacity'] * 100),
+            ], $fillByClassType->between($studio, $now->subWeeks(self::FILL_WEEKS), $now)),
+            'fillWeeks' => self::FILL_WEEKS,
         ]);
     }
 }
