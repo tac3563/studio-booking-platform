@@ -17,7 +17,7 @@ it('shows a member their balance and history, newest first', function () {
     CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => 5, 'note' => 'Welcome offer']);
     // 23:30 UTC on the 11th is already the 12th in Auckland.
     Carbon::setTestNow('2027-01-11 23:30:00');
-    CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => -1, 'reason' => CreditReason::Spent]);
+    CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => -1, 'reason' => CreditReason::Expired]);
 
     $this->actingAs($member)
         ->get(route('studios.credits.index', $studio))
@@ -27,7 +27,7 @@ it('shows a member their balance and history, newest first', function () {
             ->where('balance', 4)
             ->has('entries', 2)
             ->where('entries.0.amount', -1)
-            ->where('entries.0.reason', 'Booked a class')
+            ->where('entries.0.reason', 'Expired')
             ->where('entries.0.date', '12 January 2027')
             ->where('entries.1.amount', 5)
             ->where('entries.1.reason', 'Given by the studio')

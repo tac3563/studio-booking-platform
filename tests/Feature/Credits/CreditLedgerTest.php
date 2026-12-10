@@ -17,7 +17,7 @@ it("adds up a member's entries in the current studio for their balance", functio
     $elsewhere->addMember($member, StudioRole::Member);
 
     CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => 10]);
-    CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => -1, 'reason' => CreditReason::Spent]);
+    CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => -1, 'reason' => CreditReason::Expired]);
     CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => 1, 'reason' => CreditReason::Refunded]);
     CreditLedgerEntry::factory()->for($studio)->create(['amount' => 7]);
     CreditLedgerEntry::factory()->for($elsewhere)->create(['user_id' => $member->id, 'amount' => 3]);

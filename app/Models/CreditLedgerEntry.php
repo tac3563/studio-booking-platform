@@ -20,13 +20,14 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $amount
  * @property CreditReason $reason
+ * @property int|null $booking_id
  * @property string|null $note
  * @property int|null $created_by_id
  * @property Carbon $created_at
  * @property-read User $user
  * @property-read User|null $createdBy
  */
-#[Fillable(['studio_id', 'user_id', 'amount', 'reason', 'note', 'created_by_id'])]
+#[Fillable(['studio_id', 'user_id', 'amount', 'reason', 'booking_id', 'note', 'created_by_id'])]
 class CreditLedgerEntry extends Model
 {
     use BelongsToStudio;

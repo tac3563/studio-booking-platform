@@ -42,7 +42,7 @@ it('shows each member their balance on the members page', function () {
     $owner = memberOf($studio, StudioRole::Owner);
     $member = memberOf($studio, StudioRole::Member);
     CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => 10]);
-    CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => -2, 'reason' => CreditReason::Spent]);
+    CreditLedgerEntry::factory()->for($studio)->create(['user_id' => $member->id, 'amount' => -2, 'reason' => CreditReason::Expired]);
 
     $this->actingAs($owner)
         ->get(route('studios.members.index', $studio))
