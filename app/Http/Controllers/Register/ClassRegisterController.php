@@ -39,7 +39,9 @@ class ClassRegisterController extends Controller
                 'startsAt' => $startsAt->format('H:i'),
                 'capacity' => $session->capacity,
                 'cancelled' => $session->isCancelled(),
+                'registerOpen' => now()->gte($session->starts_at->subMinutes(AttendanceController::OPENS_MINUTES_BEFORE)),
             ],
+            'opensMinutesBefore' => AttendanceController::OPENS_MINUTES_BEFORE,
             'bookings' => $bookings,
         ]);
     }

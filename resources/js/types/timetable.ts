@@ -80,6 +80,7 @@ export type RegisterSession = {
     startsAt: string;
     capacity: number;
     cancelled: boolean;
+    registerOpen: boolean;
 };
 
 export type RegisterBooking = {
