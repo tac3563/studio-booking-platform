@@ -6,6 +6,7 @@ use App\Models\StaffInvitation;
 use App\Support\CurrentStudio;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+
+        // Lazy loading in a loop is an N+1 query. Outside production it throws, so tests catch it.
+        Model::preventLazyLoading(! $this->app->isProduction());
 
         // Invitees aren't in the studio yet, so there's no current studio to scope by.
         // The signed link is what grants access to the invitation.

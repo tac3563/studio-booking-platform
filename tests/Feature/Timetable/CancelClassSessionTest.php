@@ -66,7 +66,7 @@ it('cancels the class, refunds and emails everyone booked, and clears the waitli
 
     foreach ($booked as $booking) {
         expect((int) CreditLedgerEntry::withoutGlobalScopes()->where('user_id', $booking->user_id)->sum('amount'))->toBe(1);
-        Mail::assertQueued(ClassCancelledMail::class, fn (ClassCancelledMail $mail) => $mail->hasTo($booking->user->email));
+        Mail::assertQueued(ClassCancelledMail::class, fn (ClassCancelledMail $mail) => $mail->hasTo($booking->loadMissing('user')->user->email));
     }
 
     Mail::assertQueuedCount(2);
