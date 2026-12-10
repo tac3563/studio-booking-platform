@@ -37,3 +37,11 @@ export type StaffInvitationDetails = {
     invitedBy: string | null;
     status: StaffInvitationStatus;
 };
+
+export type PendingStaffInvitation = {
+    id: number;
+    email: string;
+    invitedBy: string | null;
+    expiresAt: string;
+    expired: boolean;
+};
