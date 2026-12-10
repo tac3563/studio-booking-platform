@@ -3,6 +3,7 @@
 use App\Enums\StudioRole;
 use App\Models\Studio;
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,6 +21,11 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// Concurrency tests book from separate processes, which can't see data inside a test transaction.
+pest()->extend(TestCase::class)
+    ->use(DatabaseMigrations::class)
+    ->in('Concurrency');
 
 /*
 |--------------------------------------------------------------------------
