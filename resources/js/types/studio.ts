@@ -27,6 +27,7 @@ export type StudioMember = {
     role: StudioRole;
     roleLabel: string;
     joinedAt: string | null;
+    credits: number;
 };
 
 export type StaffInvitationStatus = 'pending' | 'expired' | 'accepted';

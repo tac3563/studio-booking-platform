@@ -16,4 +16,19 @@ class CreditBalance
             ->where('user_id', $user->id)
             ->sum('amount');
     }
+
+    /**
+     * Everyone's balance in one query, keyed by user ID. People with no entries are left out.
+     *
+     * @return array<int, int>
+     */
+    public function ofEveryone(): array
+    {
+        return CreditLedgerEntry::query()
+            ->groupBy('user_id')
+            ->selectRaw('user_id, sum(amount) as balance')
+            ->pluck('balance', 'user_id')
+            ->map(fn (mixed $balance): int => (int) $balance)
+            ->all();
+    }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
+import GrantCreditsDialog from '@/components/studios/GrantCreditsDialog.vue';
 import InviteInstructorForm from '@/components/studios/InviteInstructorForm.vue';
 import PendingInvitations from '@/components/studios/PendingInvitations.vue';
 import { dashboard } from '@/routes';
@@ -16,6 +17,7 @@ defineProps<{
     members: StudioMember[];
     invitations: PendingStaffInvitation[];
     invitationLifetimeDays: number;
+    maxGrantedCredits: number;
 }>();
 
 // Only rendered on /s/ routes, where SetCurrentStudio has set the studio.
@@ -72,6 +74,12 @@ setLayoutProps({
                         <th scope="col" class="px-5 py-3 font-bold">
                             {{ trans('Joined') }}
                         </th>
+                        <th scope="col" class="px-5 py-3 font-bold">
+                            {{ trans('Credits') }}
+                        </th>
+                        <th scope="col" class="px-5 py-3">
+                            <span class="sr-only">{{ trans('Actions') }}</span>
+                        </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -87,6 +95,16 @@ setLayoutProps({
                             class="px-5 py-3 text-muted-foreground tabular-nums"
                         >
                             {{ member.joinedAt }}
+                        </td>
+                        <td class="px-5 py-3 tabular-nums">
+                            {{ member.credits }}
+                        </td>
+                        <td class="px-5 py-3 text-right">
+                            <GrantCreditsDialog
+                                :studio-slug="studio.slug"
+                                :member="member"
+                                :max-credits="maxGrantedCredits"
+                            />
                         </td>
                     </tr>
                 </tbody>
