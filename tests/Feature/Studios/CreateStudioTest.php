@@ -9,7 +9,7 @@ it('lets a signed-in user create a studio and become its owner', function () {
 
     $this->actingAs($user)
         ->post(route('studios.store'), ['name' => 'Northside Yoga', 'timezone' => 'Europe/London'])
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('studios.settings.edit', 'northside-yoga'));
 
     $studio = Studio::where('slug', 'northside-yoga')->firstOrFail();
 
