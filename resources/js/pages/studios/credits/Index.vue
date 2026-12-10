@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { Head, Link, setLayoutProps, usePage } from '@inertiajs/vue3';
+import { Form, Head, Link, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { trans, transChoice } from 'laravel-vue-i18n';
+import CreditPackCheckoutController from '@/actions/App/Http/Controllers/Payments/CreditPackCheckoutController';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/studios/credits';
 import { show as publicTimetable } from '@/routes/timetable';
-import type { CreditHistoryEntry, CurrentStudio } from '@/types';
+import type {
+    CreditHistoryEntry,
+    CreditPackForSale,
+    CurrentStudio,
+} from '@/types';
 
 defineProps<{
     balance: number;
     entries: CreditHistoryEntry[];
     previousPage: string | null;
     nextPage: string | null;
+    creditPacks: CreditPackForSale[];
+    checkoutComplete: boolean;
 }>();
 
 // Only rendered on /s/ routes, where SetCurrentStudio has set the studio.
@@ -56,6 +63,73 @@ setLayoutProps({
                         count: String(balance),
                     })
                 }}
+            </p>
+            <p
+                v-if="checkoutComplete"
+                role="status"
+                class="mt-3 copy-sm text-muted-foreground"
+            >
+                {{
+                    trans(
+                        'Thanks for your payment. Your credits appear here as soon as Stripe confirms it, usually within a few seconds. Refresh if they are not here yet.',
+                    )
+                }}
+            </p>
+        </section>
+
+        <section
+            v-if="creditPacks.length > 0"
+            class="mt-8 max-w-2xl"
+            aria-labelledby="buy-credits-heading"
+        >
+            <h2 id="buy-credits-heading" class="heading-sm">
+                {{ trans('Buy credits') }}
+            </h2>
+            <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+                <li
+                    v-for="pack in creditPacks"
+                    :key="pack.id"
+                    class="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4"
+                >
+                    <div>
+                        <h3 class="heading-xs">{{ pack.name }}</h3>
+                        <p class="copy-sm text-muted-foreground">
+                            {{
+                                transChoice(
+                                    ':count credit|:count credits',
+                                    pack.credits,
+                                    { count: String(pack.credits) },
+                                )
+                            }}
+                            · {{ pack.price }}
+                        </p>
+                    </div>
+                    <Form
+                        v-bind="
+                            CreditPackCheckoutController.store.form({
+                                studio: studio.slug,
+                                creditPack: pack.id,
+                            })
+                        "
+                        v-slot="{ processing }"
+                    >
+                        <Button
+                            :disabled="processing"
+                            size="sm"
+                            :aria-label="
+                                trans('Buy :name for :price', {
+                                    name: pack.name,
+                                    price: pack.price,
+                                })
+                            "
+                        >
+                            {{ trans('Buy') }}
+                        </Button>
+                    </Form>
+                </li>
+            </ul>
+            <p class="mt-2 copy-xs text-muted-foreground">
+                {{ trans('You pay securely on Stripe.') }}
             </p>
         </section>
 

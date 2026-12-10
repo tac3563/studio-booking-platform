@@ -8,6 +8,7 @@ use App\Http\Controllers\Credits\MemberCreditController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
+use App\Http\Controllers\Payments\CreditPackCheckoutController;
 use App\Http\Controllers\Payments\CreditPackController;
 use App\Http\Controllers\PublicTimetable\PublicTimetableController;
 use App\Http\Controllers\Studios\StudioController;
@@ -49,6 +50,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('studios.')
         ->group(function () {
             Route::get('credits', [CreditHistoryController::class, 'index'])->name('credits.index');
+            Route::post('credit-packs/{creditPack}/checkout', [CreditPackCheckoutController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('credit-packs.checkout');
             Route::post('sessions/{session}/bookings', [ClassSessionBookingController::class, 'store'])
                 ->middleware('throttle:30,1')
                 ->name('sessions.bookings.store');

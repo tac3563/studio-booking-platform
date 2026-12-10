@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Credits;
 
 use App\Http\Controllers\Controller;
 use App\Models\CreditLedgerEntry;
+use App\Models\CreditPack;
 use App\Models\Studio;
 use App\Queries\Credits\CreditBalance;
 use Illuminate\Http\Request;
@@ -35,6 +36,19 @@ class CreditHistoryController extends Controller
             'entries' => $entries->items(),
             'previousPage' => $entries->previousPageUrl(),
             'nextPage' => $entries->nextPageUrl(),
+            'creditPacks' => CreditPack::query()
+                ->where('active', true)
+                ->orderBy('credits')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (CreditPack $pack): array => [
+                    'id' => $pack->id,
+                    'name' => $pack->name,
+                    'credits' => $pack->credits,
+                    'price' => $pack->formattedPrice(),
+                ]),
+            // Stripe sends people back before its webhook may have arrived, so credits can lag a moment.
+            'checkoutComplete' => $request->query('checkout') === 'complete',
         ]);
     }
 }

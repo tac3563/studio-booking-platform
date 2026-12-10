@@ -83,3 +83,5 @@ export type CreditPackSummary = {
 
 // The price as the owner types it, like "55.00", rather than formatted.
 export type CreditPackDetails = CreditPackSummary;
+
+export type CreditPackForSale = Omit<CreditPackSummary, 'active'>;
