@@ -85,3 +85,13 @@ export type CreditPackSummary = {
 export type CreditPackDetails = CreditPackSummary;
 
 export type CreditPackForSale = Omit<CreditPackSummary, 'active'>;
+
+export type StudioWeekOverview = {
+    label: string;
+    classes: number;
+    placesBooked: number;
+    capacity: number;
+    percentFull: number | null;
+    sales: { count: number; credits: number; total: string };
+    newMembers: number;
+};

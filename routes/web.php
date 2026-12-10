@@ -15,6 +15,7 @@ use App\Http\Controllers\PublicTimetable\PublicTimetableController;
 use App\Http\Controllers\Register\AttendanceController;
 use App\Http\Controllers\Register\ClassRegisterController;
 use App\Http\Controllers\Register\TeachingController;
+use App\Http\Controllers\Reports\StudioOverviewController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
 use App\Http\Controllers\Studios\StudioMemberController;
@@ -103,6 +104,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::resource('schedules', ClassScheduleController::class)
                 ->only(['index', 'create', 'store'])
                 ->middleware('can:manageTimetable,studio');
+
+            Route::get('overview', [StudioOverviewController::class, 'index'])
+                ->can('viewReports', 'studio')
+                ->name('overview.index');
 
             Route::get('teaching', [TeachingController::class, 'index'])
                 ->can('teach', 'studio')
