@@ -19,6 +19,8 @@ Scheduled tasks (`routes/console.php`):
 | `queue:report-failed`: log jobs that failed in the last hour as errors         | Hourly       |
 | `queue:prune-failed`: delete failed jobs older than a week                     | Daily        |
 
+Every task runs on the hour, so a host that hibernates idle apps wakes at most 24 times a day. Keep new tasks on the hour too: `tests/Feature/Deploy/ScheduleWakeUpsTest.php` fails otherwise.
+
 The queue uses the database (`QUEUE_CONNECTION=database`), so it needs no Redis. Restart the worker on each deploy (`php artisan queue:restart`), or it keeps running the old code.
 
 ## Environment
