@@ -17,6 +17,7 @@ use App\Http\Controllers\Studios\StudioSettingsController;
 use App\Http\Controllers\Timetable\ClassScheduleController;
 use App\Http\Controllers\Timetable\ClassScheduleEndController;
 use App\Http\Controllers\Timetable\ClassTypeController;
+use App\Http\Controllers\Waitlist\WaitlistEntryController;
 use App\Http\Middleware\SetCurrentStudio;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +49,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('sessions/{session}/bookings', [ClassSessionBookingController::class, 'store'])
                 ->middleware('throttle:30,1')
                 ->name('sessions.bookings.store');
+            Route::post('sessions/{session}/waitlist', [WaitlistEntryController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('sessions.waitlist.store');
+            Route::delete('sessions/{session}/waitlist', [WaitlistEntryController::class, 'destroy'])
+                ->name('sessions.waitlist.destroy');
+
             Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
             Route::post('bookings/{booking}/cancel', [BookingCancellationController::class, 'store'])
                 ->can('cancel', 'booking')

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Books a member onto a class in the current studio and spends one of their credits.
+ * If they were on the class's waitlist, they come off it.
  *
  * Every check and write happens inside one transaction holding row locks, so two people
  * can't both take the last place, and one person can't spend the same credit twice.
@@ -47,6 +48,8 @@ class BookClassSession
                 'reason' => CreditReason::Spent,
                 'booking_id' => $booking->id,
             ]);
+
+            $session->waitlistEntries()->where('user_id', $member->id)->delete();
 
             return $booking;
         });

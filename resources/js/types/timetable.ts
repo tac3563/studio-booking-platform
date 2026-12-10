@@ -24,6 +24,7 @@ export type TimetableSession = {
     started: boolean;
     cancelled: boolean;
     booked: boolean;
+    waitlisted: boolean;
 };
 
 export type TimetableDay = {

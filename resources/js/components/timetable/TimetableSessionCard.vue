@@ -3,6 +3,7 @@ import { Form, Link } from '@inertiajs/vue3';
 import { trans, transChoice } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import ClassSessionBookingController from '@/actions/App/Http/Controllers/Bookings/ClassSessionBookingController';
+import WaitlistEntryController from '@/actions/App/Http/Controllers/Waitlist/WaitlistEntryController';
 import { Button } from '@/components/ui/button';
 import { index as bookings } from '@/routes/studios/bookings';
 import type { TimetableSession } from '@/types';
@@ -13,14 +14,22 @@ const props = defineProps<{
     canBook: boolean;
 }>();
 
-const bookable = computed(
+const open = computed(
     () =>
         props.canBook &&
         !props.session.booked &&
         !props.session.cancelled &&
-        !props.session.started &&
-        props.session.placesLeft > 0,
+        !props.session.started,
 );
+
+const bookable = computed(() => open.value && props.session.placesLeft > 0);
+
+const canWait = computed(() => open.value && props.session.placesLeft === 0);
+
+const sessionRoute = computed(() => ({
+    studio: props.studioSlug,
+    session: props.session.id,
+}));
 </script>
 
 <template>
@@ -89,12 +98,7 @@ const bookable = computed(
             </Link>
             <Form
                 v-else-if="bookable"
-                v-bind="
-                    ClassSessionBookingController.store.form({
-                        studio: studioSlug,
-                        session: session.id,
-                    })
-                "
+                v-bind="ClassSessionBookingController.store.form(sessionRoute)"
                 :options="{ preserveScroll: true }"
                 v-slot="{ processing }"
             >
@@ -110,6 +114,53 @@ const bookable = computed(
                     "
                 >
                     {{ trans('Book') }}
+                </Button>
+            </Form>
+            <template v-else-if="canWait && session.waitlisted">
+                <p
+                    class="rounded-full bg-accent px-3 py-1 copy-xs font-bold text-accent-foreground"
+                >
+                    {{ trans('On the waitlist') }}
+                </p>
+                <Form
+                    v-bind="WaitlistEntryController.destroy.form(sessionRoute)"
+                    :options="{ preserveScroll: true }"
+                    v-slot="{ processing }"
+                >
+                    <Button
+                        :disabled="processing"
+                        size="sm"
+                        variant="outline"
+                        :aria-label="
+                            trans('Leave the waitlist for :class at :time', {
+                                class: session.classTypeName,
+                                time: session.startsAt,
+                            })
+                        "
+                    >
+                        {{ trans('Leave') }}
+                    </Button>
+                </Form>
+            </template>
+            <Form
+                v-else-if="canWait"
+                v-bind="WaitlistEntryController.store.form(sessionRoute)"
+                :options="{ preserveScroll: true }"
+                v-slot="{ processing }"
+            >
+                <Button
+                    :disabled="processing"
+                    size="sm"
+                    variant="outline"
+                    class="font-bold"
+                    :aria-label="
+                        trans('Join the waitlist for :class at :time', {
+                            class: session.classTypeName,
+                            time: session.startsAt,
+                        })
+                    "
+                >
+                    {{ trans('Join waitlist') }}
                 </Button>
             </Form>
         </template>
