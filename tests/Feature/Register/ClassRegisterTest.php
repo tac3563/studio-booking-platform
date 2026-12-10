@@ -9,14 +9,14 @@ use App\Models\Studio;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function classFor(Studio $studio, ?User $instructor): ClassSession
+function registerClass(Studio $studio, ?User $instructor): ClassSession
 {
     return ClassSession::factory()
         ->for(ClassSchedule::factory()->for($studio)->state(['instructor_id' => $instructor?->id]), 'schedule')
         ->create();
 }
 
-function bookingFor(ClassSession $session, string $name, BookingStatus $status = BookingStatus::Booked): Booking
+function registerBooking(ClassSession $session, string $name, BookingStatus $status = BookingStatus::Booked): Booking
 {
     $studio = Studio::findOrFail($session->studio_id);
     $member = memberOf($studio, StudioRole::Member);
@@ -31,10 +31,10 @@ function bookingFor(ClassSession $session, string $name, BookingStatus $status =
 it("shows the instructor who's booked, by name, leaving out cancellations", function () {
     $studio = Studio::factory()->create();
     $instructor = memberOf($studio, StudioRole::Instructor);
-    $session = classFor($studio, $instructor);
-    bookingFor($session, 'zoe');
-    bookingFor($session, 'Amir', BookingStatus::Attended);
-    bookingFor($session, 'Cancelled Carl', BookingStatus::Cancelled);
+    $session = registerClass($studio, $instructor);
+    registerBooking($session, 'zoe');
+    registerBooking($session, 'Amir', BookingStatus::Attended);
+    registerBooking($session, 'Cancelled Carl', BookingStatus::Cancelled);
 
     $this->actingAs($instructor)
         ->get(route('studios.teaching.show', [$studio, $session]))
@@ -50,7 +50,7 @@ it("shows the instructor who's booked, by name, leaving out cancellations", func
 
 it("gives instructors a 404 for someone else's class", function () {
     $studio = Studio::factory()->create();
-    $session = classFor($studio, memberOf($studio, StudioRole::Instructor));
+    $session = registerClass($studio, memberOf($studio, StudioRole::Instructor));
 
     $this->actingAs(memberOf($studio, StudioRole::Instructor))
         ->get(route('studios.teaching.show', [$studio, $session]))
@@ -59,7 +59,7 @@ it("gives instructors a 404 for someone else's class", function () {
 
 it('lets owners take any class register', function () {
     $studio = Studio::factory()->create();
-    $session = classFor($studio, memberOf($studio, StudioRole::Instructor));
+    $session = registerClass($studio, memberOf($studio, StudioRole::Instructor));
 
     $this->actingAs(memberOf($studio, StudioRole::Owner))
         ->get(route('studios.teaching.show', [$studio, $session]))
@@ -68,8 +68,8 @@ it('lets owners take any class register', function () {
 
 it('is forbidden to members, even of a class they booked', function () {
     $studio = Studio::factory()->create();
-    $session = classFor($studio, null);
-    $booking = bookingFor($session, 'Maya');
+    $session = registerClass($studio, null);
+    $booking = registerBooking($session, 'Maya');
 
     $this->actingAs($booking->user)
         ->get(route('studios.teaching.show', [$studio, $session]))
@@ -81,6 +81,6 @@ it("gives a 404 for another studio's class", function () {
     $other = Studio::factory()->create();
 
     $this->actingAs(memberOf($studio, StudioRole::Owner))
-        ->get(route('studios.teaching.show', [$studio, classFor($other, null)]))
+        ->get(route('studios.teaching.show', [$studio, registerClass($other, null)]))
         ->assertNotFound();
 });
