@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     CalendarDays,
+    Coins,
     Dumbbell,
     FolderGit2,
     LayoutGrid,
@@ -26,6 +27,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as studioClassTypes } from '@/routes/studios/class-types';
+import { index as studioCredits } from '@/routes/studios/credits';
 import { index as studioMembers } from '@/routes/studios/members';
 import { index as studioSchedules } from '@/routes/studios/schedules';
 import { edit as studioSettings } from '@/routes/studios/settings';
@@ -44,7 +46,17 @@ const mainNavItems = computed<NavItem[]>(() => {
 
     const studio = page.props.currentStudio;
 
-    if (studio?.role !== 'owner') {
+    if (!studio) {
+        return items;
+    }
+
+    items.push({
+        title: trans('Your credits'),
+        href: studioCredits(studio.slug),
+        icon: Coins,
+    });
+
+    if (studio.role !== 'owner') {
         return items;
     }
 
