@@ -7,6 +7,7 @@ use App\Http\Controllers\PublicTimetable\PublicTimetableController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
 use App\Http\Controllers\Studios\StudioMemberController;
+use App\Http\Controllers\Studios\StudioMembershipController;
 use App\Http\Controllers\Studios\StudioSettingsController;
 use App\Http\Controllers\Timetable\ClassScheduleController;
 use App\Http\Controllers\Timetable\ClassScheduleEndController;
@@ -31,6 +32,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('studios/create', [StudioController::class, 'create'])->name('studios.create');
     Route::post('studios', [StudioController::class, 'store'])->name('studios.store');
+    Route::post('studios/{studio}/membership', [StudioMembershipController::class, 'store'])->name('studios.membership.store');
 
     // /s/{studio} itself is kept for the public timetable.
     Route::prefix('s/{studio}')

@@ -24,6 +24,11 @@ class PublicTimetableController extends Controller
         $instructorId = $this->idFrom($request->query('instructor'));
         $sessions = $publishedSessions->between($studio, $weekStart, $weekStart->addWeek(), $classTypeId, $instructorId);
 
+        // Brings guests back here after logging in or signing up, so they can join.
+        if ($request->user() === null) {
+            redirect()->setIntendedUrl($request->fullUrl());
+        }
+
         $days = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $sessions, $studio): array {
             $day = $weekStart->addDays($offset);
 
@@ -59,6 +64,7 @@ class PublicTimetableController extends Controller
                 'isCurrent' => $weekStart->equalTo(CarbonImmutable::now($studio->timezone)->startOfWeek(CarbonInterface::MONDAY)),
             ],
             'days' => $days,
+            'isMember' => $request->user()?->roleIn($studio) !== null,
             'filters' => [
                 'classType' => $classTypeId,
                 'instructor' => $instructorId,
