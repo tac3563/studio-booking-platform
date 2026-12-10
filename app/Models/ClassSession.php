@@ -47,6 +47,14 @@ class ClassSession extends Model
         return $this->cancelled_at !== null;
     }
 
+    /**
+     * Cancelling before this time refunds the credit.
+     */
+    public function refundDeadline(Studio $studio): CarbonImmutable
+    {
+        return $this->starts_at->subHours($studio->cancellation_window_hours);
+    }
+
     public function placesLeft(): int
     {
         return max(0, $this->capacity - ($this->places_taken ?? 0));
