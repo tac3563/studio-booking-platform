@@ -67,3 +67,13 @@ it("only shows the current studio's sessions", function () {
 
     expect(ClassSession::pluck('id')->all())->toBe([$ours->id]);
 });
+
+it('is removed with its studio', function () {
+    $session = ClassSession::factory()->create();
+
+    Studio::findOrFail($session->studio_id)->delete();
+
+    expect(ClassSession::withoutGlobalScopes()->count())->toBe(0)
+        ->and(ClassSchedule::withoutGlobalScopes()->count())->toBe(0)
+        ->and(ClassType::withoutGlobalScopes()->count())->toBe(0);
+});
