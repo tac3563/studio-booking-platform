@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Models\StaffInvitation;
 use App\Support\CurrentStudio;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -27,10 +30,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
 
         // Invitees aren't in the studio yet, so there's no current studio to scope by.
         // The signed link is what grants access to the invitation.
         Route::bind('invitation', fn (string $id): StaffInvitation => StaffInvitation::withoutGlobalScopes()->findOrFail($id));
+    }
+
+    /**
+     * The public API needs no login, so callers are limited by IP address.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
     }
 
     /**
