@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
-import { trans } from 'laravel-vue-i18n';
+import { trans, transChoice } from 'laravel-vue-i18n';
+import AttendanceToggle from '@/components/studios/AttendanceToggle.vue';
 import { dashboard } from '@/routes';
 import { index, show } from '@/routes/studios/teaching';
 import { show as publicTimetable } from '@/routes/timetable';
@@ -9,6 +10,7 @@ import type { CurrentStudio, RegisterBooking, RegisterSession } from '@/types';
 const props = defineProps<{
     session: RegisterSession;
     bookings: RegisterBooking[];
+    opensMinutesBefore: number;
 }>();
 
 // Only rendered on /s/ routes, where SetCurrentStudio has set the studio.
@@ -77,6 +79,19 @@ setLayoutProps({
             </p>
 
             <p
+                v-if="!session.registerOpen && bookings.length > 0"
+                class="mt-1 copy-sm text-muted-foreground"
+            >
+                {{
+                    transChoice(
+                        'You can check people in from :count minute before the class.|You can check people in from :count minutes before the class.',
+                        opensMinutesBefore,
+                        { count: String(opensMinutesBefore) },
+                    )
+                }}
+            </p>
+
+            <p
                 v-if="bookings.length === 0"
                 class="mt-4 copy-sm text-muted-foreground"
             >
@@ -93,14 +108,14 @@ setLayoutProps({
                     class="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
                 >
                     <p class="copy-sm font-bold">{{ booking.name }}</p>
-                    <p class="copy-xs text-muted-foreground">
-                        {{
-                            booking.status === 'attended'
-                                ? trans('Checked in')
-                                : booking.status === 'no_show'
-                                  ? trans('No-show')
-                                  : trans('Booked')
-                        }}
+                    <AttendanceToggle
+                        v-if="session.registerOpen"
+                        :studio-slug="studio.slug"
+                        :session-id="session.id"
+                        :booking="booking"
+                    />
+                    <p v-else class="copy-xs text-muted-foreground">
+                        {{ trans('Booked') }}
                     </p>
                 </li>
             </ul>
