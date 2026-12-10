@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Credits\CreditHistoryController;
 use App\Http\Controllers\Credits\MemberCreditController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware(SetCurrentStudio::class)
         ->name('studios.')
         ->group(function () {
+            Route::get('credits', [CreditHistoryController::class, 'index'])->name('credits.index');
+
             Route::get('settings', [StudioSettingsController::class, 'edit'])
                 ->can('update', 'studio')
                 ->name('settings.edit');
