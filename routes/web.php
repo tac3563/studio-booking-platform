@@ -8,6 +8,7 @@ use App\Http\Controllers\Credits\MemberCreditController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
+use App\Http\Controllers\Payments\CreditPackController;
 use App\Http\Controllers\PublicTimetable\PublicTimetableController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
@@ -85,6 +86,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->only(['index', 'create', 'store', 'edit', 'update'])
                 ->parameters(['class-types' => 'classType'])
                 ->middleware('can:manageTimetable,studio');
+
+            Route::resource('credit-packs', CreditPackController::class)
+                ->only(['index', 'create', 'store', 'edit', 'update'])
+                ->parameters(['credit-packs' => 'creditPack'])
+                ->middleware('can:manageCreditPacks,studio');
 
             Route::resource('schedules', ClassScheduleController::class)
                 ->only(['index', 'create', 'store'])

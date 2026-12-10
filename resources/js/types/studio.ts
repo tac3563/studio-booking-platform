@@ -72,3 +72,14 @@ export type ScheduleOption = {
     id: number;
     name: string;
 };
+
+export type CreditPackSummary = {
+    id: number;
+    name: string;
+    credits: number;
+    price: string;
+    active: boolean;
+};
+
+// The price as the owner types it, like "55.00", rather than formatted.
+export type CreditPackDetails = CreditPackSummary;

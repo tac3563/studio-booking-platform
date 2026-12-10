@@ -6,6 +6,7 @@ import {
     CalendarClock,
     CalendarDays,
     Coins,
+    CreditCard,
     Dumbbell,
     FolderGit2,
     LayoutGrid,
@@ -30,6 +31,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as studioBookings } from '@/routes/studios/bookings';
 import { index as studioClassTypes } from '@/routes/studios/class-types';
+import { index as studioCreditPacks } from '@/routes/studios/credit-packs';
 import { index as studioCredits } from '@/routes/studios/credits';
 import { index as studioMembers } from '@/routes/studios/members';
 import { index as studioSchedules } from '@/routes/studios/schedules';
@@ -96,6 +98,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: trans('Upcoming classes'),
             href: studioSessions(studio.slug),
             icon: CalendarClock,
+        },
+        {
+            title: trans('Credit packs'),
+            href: studioCreditPacks(studio.slug),
+            icon: CreditCard,
         },
     ];
 });
