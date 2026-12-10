@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Timetable;
 use App\Enums\StudioRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Timetable\StoreClassScheduleRequest;
+use App\Jobs\Timetable\GenerateClassSessions;
 use App\Models\ClassSchedule;
 use App\Models\ClassType;
 use App\Models\Studio;
@@ -63,6 +64,9 @@ class ClassScheduleController extends Controller
     public function store(StoreClassScheduleRequest $request, Studio $studio): RedirectResponse
     {
         ClassSchedule::create($request->validated());
+
+        // Fill the next few weeks now rather than waiting for the nightly run.
+        GenerateClassSessions::dispatch($studio->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Class added to the timetable.')]);
 
