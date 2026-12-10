@@ -12,6 +12,7 @@ use App\Http\Controllers\Payments\CreditPackCheckoutController;
 use App\Http\Controllers\Payments\CreditPackController;
 use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Controllers\PublicTimetable\PublicTimetableController;
+use App\Http\Controllers\Register\ClassRegisterController;
 use App\Http\Controllers\Register\TeachingController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
@@ -105,6 +106,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('teaching', [TeachingController::class, 'index'])
                 ->can('teach', 'studio')
                 ->name('teaching.index');
+            Route::get('teaching/{session}', [ClassRegisterController::class, 'show'])
+                ->middleware(['can:teach,studio', 'can:takeRegister,session'])
+                ->name('teaching.show');
 
             Route::get('sessions', [ClassSessionController::class, 'index'])
                 ->can('manageTimetable', 'studio')
