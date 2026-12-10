@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { BookOpen, FolderGit2, LayoutGrid, Settings, Users } from '@lucide/vue';
+import { trans } from 'laravel-vue-i18n';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -15,15 +17,41 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as studioMembers } from '@/routes/studios/members';
+import { edit as studioSettings } from '@/routes/studios/settings';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const page = usePage();
+
+const mainNavItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [
+        {
+            title: trans('Dashboard'),
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+    ];
+
+    const studio = page.props.currentStudio;
+
+    if (studio?.role !== 'owner') {
+        return items;
+    }
+
+    return [
+        ...items,
+        {
+            title: trans(':name settings', { name: studio.name }),
+            href: studioSettings(studio.slug),
+            icon: Settings,
+        },
+        {
+            title: trans(':name members', { name: studio.name }),
+            href: studioMembers(studio.slug),
+            icon: Users,
+        },
+    ];
+});
 
 const footerNavItems: NavItem[] = [
     {

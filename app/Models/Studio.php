@@ -25,6 +25,11 @@ class Studio extends Model
     /** @use HasFactory<StudioFactory> */
     use HasFactory;
 
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     /**
      * @return BelongsToMany<User, $this>
      */

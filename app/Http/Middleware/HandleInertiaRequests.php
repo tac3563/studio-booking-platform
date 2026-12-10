@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\CurrentStudio;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,20 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // A closure, so it's read after SetCurrentStudio has run for /s/ routes.
+            'currentStudio' => function (): ?array {
+                $currentStudio = app(CurrentStudio::class);
+
+                if (! $currentStudio->has()) {
+                    return null;
+                }
+
+                return [
+                    'name' => $currentStudio->studio()->name,
+                    'slug' => $currentStudio->studio()->slug,
+                    'role' => $currentStudio->role()->value,
+                ];
+            },
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

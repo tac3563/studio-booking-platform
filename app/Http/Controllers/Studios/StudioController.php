@@ -24,10 +24,10 @@ class StudioController extends Controller
         /** @var array{name: string, timezone: string} $data */
         $data = $request->validated();
 
-        $createStudio->handle($request->user(), $data);
+        $studio = $createStudio->handle($request->user(), $data);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Studio created.')]);
 
-        return to_route('dashboard');
+        return to_route('studios.settings.edit', $studio);
     }
 }
