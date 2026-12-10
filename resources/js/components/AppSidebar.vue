@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
+    CalendarCheck,
     CalendarDays,
     Coins,
     Dumbbell,
@@ -26,6 +27,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as studioBookings } from '@/routes/studios/bookings';
 import { index as studioClassTypes } from '@/routes/studios/class-types';
 import { index as studioCredits } from '@/routes/studios/credits';
 import { index as studioMembers } from '@/routes/studios/members';
@@ -49,6 +51,12 @@ const mainNavItems = computed<NavItem[]>(() => {
     if (!studio) {
         return items;
     }
+
+    items.push({
+        title: trans('Your bookings'),
+        href: studioBookings(studio.slug),
+        icon: CalendarCheck,
+    });
 
     items.push({
         title: trans('Your credits'),
