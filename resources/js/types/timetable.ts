@@ -55,3 +55,19 @@ export type StudioSessionDay = {
     label: string;
     sessions: StudioSession[];
 };
+
+export type TeachingSession = Pick<
+    StudioSession,
+    | 'id'
+    | 'startsAt'
+    | 'classTypeName'
+    | 'capacity'
+    | 'placesTaken'
+    | 'cancelled'
+>;
+
+export type TeachingDay = {
+    date: string;
+    label: string;
+    sessions: TeachingSession[];
+};

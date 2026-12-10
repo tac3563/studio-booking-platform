@@ -43,6 +43,19 @@ class StudioPolicy
         return $this->ownersOnly($user, $studio);
     }
 
+    public function teach(User $user, Studio $studio): Response
+    {
+        $role = $user->roleIn($studio);
+
+        if ($role === null) {
+            return Response::denyAsNotFound();
+        }
+
+        return in_array($role, [StudioRole::Owner, StudioRole::Instructor], true)
+            ? Response::allow()
+            : Response::deny(__('Only instructors and the studio owner can do that.'));
+    }
+
     private function ownersOnly(User $user, Studio $studio): Response
     {
         $role = $user->roleIn($studio);
