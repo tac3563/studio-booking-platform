@@ -55,7 +55,7 @@ defineProps<{
                     <DialogDescription>
                         {{
                             trans(
-                                'No new classes are added after this date. To change the time or instructor, end this one and add a new class.',
+                                'No classes run after this date: any already on the timetable are cancelled and anyone booked is refunded. To change the time or instructor, end this one and add a new class.',
                             )
                         }}
                     </DialogDescription>
