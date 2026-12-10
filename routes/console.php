@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('timetable:generate')->dailyAt('02:00')->withoutOverlapping();
+Schedule::command('bookings:send-reminders')->everyFifteenMinutes()->withoutOverlapping();
