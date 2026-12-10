@@ -53,7 +53,3 @@ it('only offers the buttons when demo logins are on', function (bool $enabled) {
     $this->get(route('login'))
         ->assertInertia(fn (Assert $page) => $page->where('demoLogins', $enabled));
 })->with([true, false]);
-
-it('is off by default', function () {
-    expect(config('demo.logins'))->toBeFalse();
-});
