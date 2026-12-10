@@ -29,6 +29,7 @@ class PublicClassSessionResource extends JsonResource
             'starts_at' => $this->starts_at->utc()->toIso8601String(),
             'ends_at' => $this->ends_at->utc()->toIso8601String(),
             'capacity' => $this->capacity,
+            'places_left' => $this->placesLeft(),
             'cancelled' => $this->isCancelled(),
         ];
     }

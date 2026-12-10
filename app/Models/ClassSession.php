@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property CarbonImmutable $ends_at
  * @property int $capacity
  * @property CarbonImmutable|null $cancelled_at
+ * @property int|null $places_taken Only set when loaded with a count of places taken.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ClassSchedule|null $schedule
@@ -44,6 +45,11 @@ class ClassSession extends Model
     public function isCancelled(): bool
     {
         return $this->cancelled_at !== null;
+    }
+
+    public function placesLeft(): int
+    {
+        return max(0, $this->capacity - ($this->places_taken ?? 0));
     }
 
     /**

@@ -1,10 +1,25 @@
 <script setup lang="ts">
-import { trans } from 'laravel-vue-i18n';
+import { Form } from '@inertiajs/vue3';
+import { trans, transChoice } from 'laravel-vue-i18n';
+import { computed } from 'vue';
+import ClassSessionBookingController from '@/actions/App/Http/Controllers/Bookings/ClassSessionBookingController';
+import { Button } from '@/components/ui/button';
 import type { TimetableSession } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     session: TimetableSession;
+    studioSlug: string;
+    canBook: boolean;
 }>();
+
+const bookable = computed(
+    () =>
+        props.canBook &&
+        !props.session.booked &&
+        !props.session.cancelled &&
+        !props.session.started &&
+        props.session.placesLeft > 0,
+);
 </script>
 
 <template>
@@ -44,11 +59,56 @@ defineProps<{
         >
             {{ trans('Cancelled') }}
         </p>
-        <p
-            v-else
-            class="w-full copy-sm font-bold text-muted-foreground sm:w-auto"
-        >
-            {{ trans(':count places', { count: String(session.capacity) }) }}
-        </p>
+        <template v-else>
+            <p
+                class="copy-sm font-bold"
+                :class="
+                    session.placesLeft > 0
+                        ? 'text-muted-foreground'
+                        : 'text-destructive'
+                "
+            >
+                {{
+                    session.placesLeft > 0
+                        ? transChoice(
+                              ':count place left|:count places left',
+                              session.placesLeft,
+                              { count: String(session.placesLeft) },
+                          )
+                        : trans('Full')
+                }}
+            </p>
+            <p
+                v-if="session.booked"
+                class="rounded-full bg-accent px-3 py-1 copy-xs font-bold text-accent-foreground"
+            >
+                {{ trans('Booked') }}
+            </p>
+            <Form
+                v-else-if="bookable"
+                v-bind="
+                    ClassSessionBookingController.store.form({
+                        studio: studioSlug,
+                        session: session.id,
+                    })
+                "
+                :options="{ preserveScroll: true }"
+                v-slot="{ processing }"
+            >
+                <Button
+                    :disabled="processing"
+                    size="sm"
+                    class="font-bold"
+                    :aria-label="
+                        trans('Book :class at :time', {
+                            class: session.classTypeName,
+                            time: session.startsAt,
+                        })
+                    "
+                >
+                    {{ trans('Book') }}
+                </Button>
+            </Form>
+        </template>
     </article>
 </template>

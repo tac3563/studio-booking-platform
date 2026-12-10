@@ -2,22 +2,26 @@
 
 namespace App\Http\Controllers\PublicTimetable;
 
+use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\ClassSchedule;
 use App\Models\ClassSession;
 use App\Models\ClassType;
 use App\Models\Studio;
 use App\Models\User;
+use App\Queries\Credits\CreditBalance;
 use App\Queries\Timetable\PublishedSessions;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicTimetableController extends Controller
 {
-    public function __invoke(Request $request, Studio $studio, PublishedSessions $publishedSessions): Response
+    public function __invoke(Request $request, Studio $studio, PublishedSessions $publishedSessions, CreditBalance $creditBalance): Response
     {
         $weekStart = $this->weekStart($request->query('week'), $studio->timezone);
         $classTypeId = $this->idFrom($request->query('class_type'));
@@ -29,7 +33,11 @@ class PublicTimetableController extends Controller
             redirect()->setIntendedUrl($request->fullUrl());
         }
 
-        $days = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $sessions, $studio): array {
+        $viewer = $request->user();
+        $isMember = $viewer !== null && $viewer->roleIn($studio) !== null;
+        $bookedSessionIds = $isMember ? $this->bookedSessionIds($studio, $viewer, $sessions) : [];
+
+        $days = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $sessions, $studio, $bookedSessionIds): array {
             $day = $weekStart->addDays($offset);
 
             return [
@@ -46,7 +54,10 @@ class PublicTimetableController extends Controller
                         'classTypeName' => $session->classType->name,
                         'instructorName' => $session->instructor?->name,
                         'capacity' => $session->capacity,
+                        'placesLeft' => $session->placesLeft(),
+                        'started' => $session->starts_at->isPast(),
                         'cancelled' => $session->isCancelled(),
+                        'booked' => in_array($session->id, $bookedSessionIds, true),
                     ]),
             ];
         });
@@ -64,7 +75,8 @@ class PublicTimetableController extends Controller
                 'isCurrent' => $weekStart->equalTo(CarbonImmutable::now($studio->timezone)->startOfWeek(CarbonInterface::MONDAY)),
             ],
             'days' => $days,
-            'isMember' => $request->user()?->roleIn($studio) !== null,
+            'isMember' => $isMember,
+            'credits' => $isMember ? $creditBalance->inStudio($studio, $viewer) : null,
             'filters' => [
                 'classType' => $classTypeId,
                 'instructor' => $instructorId,
@@ -79,6 +91,22 @@ class PublicTimetableController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name']),
         ]);
+    }
+
+    /**
+     * @param  Collection<int, ClassSession>  $sessions
+     * @return array<int, int>
+     */
+    private function bookedSessionIds(Studio $studio, User $viewer, Collection $sessions): array
+    {
+        return Booking::withoutGlobalScopes()
+            ->whereBelongsTo($studio)
+            ->where('user_id', $viewer->id)
+            ->whereIn('class_session_id', $sessions->modelKeys())
+            ->whereIn('status', BookingStatus::holdingAPlace())
+            ->pluck('class_session_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
     }
 
     private function idFrom(mixed $value): ?int

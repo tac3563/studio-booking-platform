@@ -2,6 +2,7 @@
 
 namespace App\Queries\Timetable;
 
+use App\Enums\BookingStatus;
 use App\Models\ClassSession;
 use App\Models\Studio;
 use Carbon\CarbonImmutable;
@@ -36,6 +37,7 @@ class PublishedSessions
                 'classType' => fn ($query) => $query->withoutGlobalScopes()->select(['id', 'name']),
                 'instructor:id,name',
             ])
+            ->withCount(['bookings as places_taken' => fn ($query) => $query->withoutGlobalScopes()->whereIn('status', BookingStatus::holdingAPlace())])
             ->orderBy('starts_at')
             ->orderBy('id')
             ->get();

@@ -20,7 +20,10 @@ export type TimetableSession = {
     classTypeName: string;
     instructorName: string | null;
     capacity: number;
+    placesLeft: number;
+    started: boolean;
     cancelled: boolean;
+    booked: boolean;
 };
 
 export type TimetableDay = {
