@@ -10,6 +10,7 @@ use App\Models\ClassSession;
 use App\Models\ClassType;
 use App\Models\Studio;
 use App\Models\User;
+use App\Models\WaitlistEntry;
 use App\Queries\Credits\CreditBalance;
 use App\Queries\Timetable\PublishedSessions;
 use Carbon\CarbonImmutable;
@@ -36,8 +37,9 @@ class PublicTimetableController extends Controller
         $viewer = $request->user();
         $isMember = $viewer !== null && $viewer->roleIn($studio) !== null;
         $bookedSessionIds = $isMember ? $this->bookedSessionIds($studio, $viewer, $sessions) : [];
+        $waitlistedSessionIds = $isMember ? $this->waitlistedSessionIds($studio, $viewer, $sessions) : [];
 
-        $days = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $sessions, $studio, $bookedSessionIds): array {
+        $days = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $sessions, $studio, $bookedSessionIds, $waitlistedSessionIds): array {
             $day = $weekStart->addDays($offset);
 
             return [
@@ -58,6 +60,7 @@ class PublicTimetableController extends Controller
                         'started' => $session->starts_at->isPast(),
                         'cancelled' => $session->isCancelled(),
                         'booked' => in_array($session->id, $bookedSessionIds, true),
+                        'waitlisted' => in_array($session->id, $waitlistedSessionIds, true),
                     ]),
             ];
         });
@@ -104,6 +107,21 @@ class PublicTimetableController extends Controller
             ->where('user_id', $viewer->id)
             ->whereIn('class_session_id', $sessions->modelKeys())
             ->whereIn('status', BookingStatus::holdingAPlace())
+            ->pluck('class_session_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, ClassSession>  $sessions
+     * @return array<int, int>
+     */
+    private function waitlistedSessionIds(Studio $studio, User $viewer, Collection $sessions): array
+    {
+        return WaitlistEntry::withoutGlobalScopes()
+            ->whereBelongsTo($studio)
+            ->where('user_id', $viewer->id)
+            ->whereIn('class_session_id', $sessions->modelKeys())
             ->pluck('class_session_id')
             ->map(fn (mixed $id): int => (int) $id)
             ->all();
