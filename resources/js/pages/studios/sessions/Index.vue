@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { trans, transChoice } from 'laravel-vue-i18n';
+import CancelSessionDialog from '@/components/studios/CancelSessionDialog.vue';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/studios/sessions';
 import { edit as settings } from '@/routes/studios/settings';
@@ -110,6 +111,12 @@ setLayoutProps({
                                     )
                                 }}
                             </p>
+                            <CancelSessionDialog
+                                v-if="!session.started"
+                                :studio-slug="studio.slug"
+                                :session="session"
+                                :day-label="day.label"
+                            />
                         </template>
                     </li>
                 </ul>
