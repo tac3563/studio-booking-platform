@@ -4,6 +4,17 @@ A multi-tenant booking platform for small studios (yoga, pilates, climbing, gyms
 
 **Stack:** Laravel, Vue 3 + Inertia (Laravel's Vue starter kit), TypeScript, PostgreSQL, Pest, Larastan, Pint, GitHub Actions.
 
+**Status:** in development, in small, tested pull requests. Case study: [tomcoxdev.co.uk/projects/studio-booking-platform](https://tomcoxdev.co.uk/projects/studio-booking-platform)
+
+## Design decisions
+
+- **One database, scoped by studio.** Every studio's data carries a `studio_id`, filtered by a global scope, with route model binding scoped to the studio and a policy on every action. Studios live in the path (`/s/{studio}`) rather than on subdomains, so deploys need no wildcard DNS or certificates.
+- **Credits as a ledger, not a balance.** Every credit given, spent, refunded or expired is its own row, and a balance is a sum, so it can always be traced and audited.
+- **Money only from the webhook.** Stripe's redirect back only shows a message. The `checkout.session.completed` webhook is the one place credits are added, and each event id is stored with a unique constraint, so a retried event does nothing.
+- **The last spot.** Booking runs in a transaction with `lockForUpdate` on the session row, so two people can't both take the final place.
+- **Timezones.** Schedules are stored in the studio's local time and each session gets a UTC start, so an 18:30 class stays at 18:30 through the clock changes.
+- **A rule, a test.** Every business rule has a Pest feature test named after it, run against Postgres in CI.
+
 ## Running it locally
 
 Needs PHP 8.4, Composer, Node 24 and Docker (for Postgres).
