@@ -23,6 +23,11 @@ class StudioPolicy
         return $this->ownersOnly($user, $studio);
     }
 
+    public function invite(User $user, Studio $studio): Response
+    {
+        return $this->ownersOnly($user, $studio);
+    }
+
     private function ownersOnly(User $user, Studio $studio): Response
     {
         $role = $user->roleIn($studio);

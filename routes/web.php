@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
 use App\Http\Controllers\Studios\StudioController;
+use App\Http\Controllers\Studios\StudioInvitationController;
 use App\Http\Controllers\Studios\StudioMemberController;
 use App\Http\Controllers\Studios\StudioSettingsController;
 use App\Http\Middleware\SetCurrentStudio;
@@ -40,6 +41,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('members', [StudioMemberController::class, 'index'])
                 ->can('viewMembers', 'studio')
                 ->name('members.index');
+
+            Route::post('invitations', [StudioInvitationController::class, 'store'])
+                ->can('invite', 'studio')
+                ->middleware('throttle:20,1')
+                ->name('invitations.store');
         });
 });
 

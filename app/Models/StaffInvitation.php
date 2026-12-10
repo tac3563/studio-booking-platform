@@ -32,6 +32,8 @@ class StaffInvitation extends Model
     /** @use HasFactory<StaffInvitationFactory> */
     use HasFactory;
 
+    public const LIFETIME_DAYS = 7;
+
     public function isAccepted(): bool
     {
         return $this->accepted_at !== null;

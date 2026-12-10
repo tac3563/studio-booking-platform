@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Studios;
 
 use App\Http\Controllers\Controller;
+use App\Models\StaffInvitation;
 use App\Models\StudioMembership;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,6 +28,7 @@ class StudioMemberController extends Controller
 
         return Inertia::render('studios/Members', [
             'members' => $members,
+            'invitationLifetimeDays' => StaffInvitation::LIFETIME_DAYS,
         ]);
     }
 }
