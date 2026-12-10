@@ -1,0 +1,41 @@
+# Studio Booking Platform
+
+A multi-tenant booking platform for small studios (yoga, pilates, climbing, gyms): timetables, class credits, bookings, waitlists and Stripe payments.
+
+**Stack:** Laravel, Vue 3 + Inertia (Laravel's Vue starter kit), TypeScript, PostgreSQL, Pest, Larastan, Pint, GitHub Actions.
+
+## Running it locally
+
+Needs PHP 8.4, Composer, Node 24 and Docker (for Postgres).
+
+```bash
+cp .env.example .env
+docker compose up -d --wait
+composer install
+npm install
+php artisan key:generate
+php artisan migrate
+composer dev
+```
+
+`docker compose` starts Postgres 17 with two databases: `studio_booking_platform` for the app and `studio_booking_testing` for the tests.
+
+## Checks
+
+| Check                               | Command                |
+| ----------------------------------- | ---------------------- |
+| Code style (Pint)                   | `composer lint:check`  |
+| Static analysis (Larastan, level 7) | `composer types:check` |
+| Frontend lint and format            | `npm run check`        |
+| Frontend types                      | `npm run types:check`  |
+| Tests (Pest, against Postgres)      | `php artisan test`     |
+
+CI runs all of them, plus a production build, on every pull request into `staging` and `main`.
+
+## Translations
+
+All user-facing text is translatable. PHP uses `__('Text')`; Vue uses `trans('Text')` (or `$t('Text')` in templates) from `laravel-vue-i18n`. Both read `lang/{locale}.json`, keyed by the English text.
+
+## Branches
+
+Feature branches open pull requests into `staging`; `staging` is released to `main`.

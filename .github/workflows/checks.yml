@@ -1,0 +1,77 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [staging, main]
+
+# A new push to the same pull request cancels the run that's still going.
+concurrency:
+  group: checks-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, static analysis, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The same database as production, so locks, transactions and constraints behave the same.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: studio_booking_testing
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - run: npm ci
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Pint
+        run: composer lint:check
+
+      - name: Larastan
+        run: composer types:check
+
+      # Also generates the Wayfinder route helpers the type check and lint need.
+      - name: Build
+        run: npm run build
+
+      - name: Frontend lint and format
+        run: npm run check
+
+      - name: Frontend types
+        run: npm run types:check
+
+      - name: Pest
+        run: php artisan test

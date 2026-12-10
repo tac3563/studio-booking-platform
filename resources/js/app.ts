@@ -1,4 +1,5 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import { i18nVue } from 'laravel-vue-i18n';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -22,6 +23,18 @@ void createInertiaApp({
         }
     },
     withApp: (app) => {
+        app.use(i18nVue, {
+            lang: document.documentElement.lang || 'en',
+            // Eager, so the first render already has its translations.
+            resolve: (lang: string) => {
+                const langs = import.meta.glob<{
+                    default: Record<string, string>;
+                }>('../../lang/*.json', { eager: true });
+
+                return langs[`../../lang/${lang}.json`]?.default ?? {};
+            },
+        });
+
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {

@@ -1,0 +1,29 @@
+services:
+    pgsql:
+        image: postgres:17-alpine
+        ports:
+            - '${FORWARD_DB_PORT:-5432}:5432'
+        environment:
+            POSTGRES_DB: '${DB_DATABASE}'
+            POSTGRES_USER: '${DB_USERNAME}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD}'
+        volumes:
+            - pgsql-data:/var/lib/postgresql/data
+            # Creates the database the tests run against, alongside the app's own.
+            - ./docker/create-testing-database.sql:/docker-entrypoint-initdb.d/create-testing-database.sql
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'pg_isready',
+                    '-q',
+                    '-d',
+                    '${DB_DATABASE}',
+                    '-U',
+                    '${DB_USERNAME}',
+                ]
+            interval: 5s
+            retries: 10
+
+volumes:
+    pgsql-data:
