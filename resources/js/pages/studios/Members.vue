@@ -2,13 +2,19 @@
 import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { trans } from 'laravel-vue-i18n';
 import InviteInstructorForm from '@/components/studios/InviteInstructorForm.vue';
+import PendingInvitations from '@/components/studios/PendingInvitations.vue';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/studios/members';
 import { edit } from '@/routes/studios/settings';
-import type { CurrentStudio, StudioMember } from '@/types';
+import type {
+    CurrentStudio,
+    PendingStaffInvitation,
+    StudioMember,
+} from '@/types';
 
 defineProps<{
     members: StudioMember[];
+    invitations: PendingStaffInvitation[];
     invitationLifetimeDays: number;
 }>();
 
@@ -42,6 +48,8 @@ setLayoutProps({
             :studio-slug="studio.slug"
             :lifetime-days="invitationLifetimeDays"
         />
+
+        <PendingInvitations class="mt-8 max-w-2xl" :invitations="invitations" />
 
         <div
             class="mt-8 overflow-x-auto rounded-xl border border-border bg-card"
