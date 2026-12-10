@@ -10,6 +10,7 @@ use App\Http\Controllers\Invitations\StaffInvitationAcceptanceController;
 use App\Http\Controllers\Invitations\StaffInvitationController;
 use App\Http\Controllers\Payments\CreditPackCheckoutController;
 use App\Http\Controllers\Payments\CreditPackController;
+use App\Http\Controllers\Payments\StripeWebhookController;
 use App\Http\Controllers\PublicTimetable\PublicTimetableController;
 use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
@@ -114,3 +115,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// Signed by Stripe rather than a CSRF token or a login.
+Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
