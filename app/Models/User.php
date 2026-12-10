@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\StudioRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -33,6 +35,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * @return BelongsToMany<Studio, $this>
+     */
+    public function studios(): BelongsToMany
+    {
+        return $this->belongsToMany(Studio::class)
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
+    public function roleIn(Studio $studio): ?StudioRole
+    {
+        $role = $this->studios()
+            ->whereKey($studio->id)
+            ->value('studio_user.role');
+
+        return is_string($role) ? StudioRole::from($role) : null;
+    }
 
     /**
      * Get the attributes that should be cast.
