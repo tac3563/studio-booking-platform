@@ -43,6 +43,11 @@ class StudioPolicy
         return $this->ownersOnly($user, $studio);
     }
 
+    public function viewReports(User $user, Studio $studio): Response
+    {
+        return $this->ownersOnly($user, $studio);
+    }
+
     public function teach(User $user, Studio $studio): Response
     {
         $role = $user->roleIn($studio);

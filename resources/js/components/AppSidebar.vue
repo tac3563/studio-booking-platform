@@ -9,6 +9,7 @@ import {
     CreditCard,
     Dumbbell,
     FolderGit2,
+    Gauge,
     LayoutGrid,
     Presentation,
     Settings,
@@ -35,6 +36,7 @@ import { index as studioClassTypes } from '@/routes/studios/class-types';
 import { index as studioCreditPacks } from '@/routes/studios/credit-packs';
 import { index as studioCredits } from '@/routes/studios/credits';
 import { index as studioMembers } from '@/routes/studios/members';
+import { index as studioOverview } from '@/routes/studios/overview';
 import { index as studioSchedules } from '@/routes/studios/schedules';
 import { index as studioSessions } from '@/routes/studios/sessions';
 import { edit as studioSettings } from '@/routes/studios/settings';
@@ -84,6 +86,11 @@ const mainNavItems = computed<NavItem[]>(() => {
 
     return [
         ...items,
+        {
+            title: trans('Overview'),
+            href: studioOverview(studio.slug),
+            icon: Gauge,
+        },
         {
             title: trans(':name settings', { name: studio.name }),
             href: studioSettings(studio.slug),
