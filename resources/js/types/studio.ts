@@ -45,3 +45,14 @@ export type PendingStaffInvitation = {
     expiresAt: string;
     expired: boolean;
 };
+
+export type ClassTypeSummary = {
+    id: number;
+    name: string;
+    durationMinutes: number;
+    capacity: number;
+};
+
+export type ClassTypeDetails = ClassTypeSummary & {
+    description: string | null;
+};

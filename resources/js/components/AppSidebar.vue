@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid, Settings, Users } from '@lucide/vue';
+import {
+    BookOpen,
+    Dumbbell,
+    FolderGit2,
+    LayoutGrid,
+    Settings,
+    Users,
+} from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
@@ -17,6 +24,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as studioClassTypes } from '@/routes/studios/class-types';
 import { index as studioMembers } from '@/routes/studios/members';
 import { edit as studioSettings } from '@/routes/studios/settings';
 import type { NavItem } from '@/types';
@@ -49,6 +57,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: trans(':name members', { name: studio.name }),
             href: studioMembers(studio.slug),
             icon: Users,
+        },
+        {
+            title: trans('Class types'),
+            href: studioClassTypes(studio.slug),
+            icon: Dumbbell,
         },
     ];
 });
