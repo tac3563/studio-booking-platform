@@ -18,7 +18,7 @@ class ClassTypeFactory extends Factory
     {
         return [
             'studio_id' => Studio::factory(),
-            'name' => ucfirst(fake()->unique()->words(2, true)),
+            'name' => ucfirst(implode(' ', fake()->unique()->words(2))),
             'description' => null,
             'duration_minutes' => fake()->randomElement([45, 60, 75]),
             'capacity' => fake()->numberBetween(8, 24),
