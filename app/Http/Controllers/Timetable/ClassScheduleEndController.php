@@ -34,7 +34,8 @@ class ClassScheduleEndController extends Controller
      */
     private function cancelClassesAfterTheLastDay(ClassSchedule $schedule, Studio $studio, CancelClassSession $cancelClassSession): int
     {
-        $dayAfterTheLast = CarbonImmutable::parse($schedule->ends_on?->toDateString(), $studio->timezone)->addDay();
+        // In UTC, because query bindings drop the offset of a studio's local time.
+        $dayAfterTheLast = CarbonImmutable::parse($schedule->ends_on?->toDateString(), $studio->timezone)->addDay()->utc();
 
         $sessions = ClassSession::query()
             ->where('class_schedule_id', $schedule->id)

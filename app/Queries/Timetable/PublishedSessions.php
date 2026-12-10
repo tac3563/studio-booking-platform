@@ -29,8 +29,9 @@ class PublishedSessions
     ): Collection {
         return ClassSession::withoutGlobalScopes()
             ->whereBelongsTo($studio)
-            ->where('starts_at', '>=', $from)
-            ->where('starts_at', '<', $until)
+            // In UTC, because query bindings drop the offset of a studio's local time.
+            ->where('starts_at', '>=', $from->utc())
+            ->where('starts_at', '<', $until->utc())
             ->when($classTypeId !== null, fn ($query) => $query->where('class_type_id', $classTypeId))
             ->when($instructorId !== null, fn ($query) => $query->where('instructor_id', $instructorId))
             ->with([
