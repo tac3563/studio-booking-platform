@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/vue3';
 import { trans, transChoice } from 'laravel-vue-i18n';
 import { dashboard } from '@/routes';
-import { index } from '@/routes/studios/teaching';
+import { Button } from '@/components/ui/button';
+import { index, show } from '@/routes/studios/teaching';
 import { show as publicTimetable } from '@/routes/timetable';
 import type { CurrentStudio, TeachingDay } from '@/types';
 
@@ -73,14 +74,38 @@ setLayoutProps({
                         >
                             {{ trans('Cancelled') }}
                         </p>
-                        <p v-else class="copy-sm font-bold tabular-nums">
-                            {{
-                                trans(':taken of :capacity booked', {
-                                    taken: String(session.placesTaken),
-                                    capacity: String(session.capacity),
-                                })
-                            }}
-                        </p>
+                        <template v-else>
+                            <p class="copy-sm font-bold tabular-nums">
+                                {{
+                                    trans(':taken of :capacity booked', {
+                                        taken: String(session.placesTaken),
+                                        capacity: String(session.capacity),
+                                    })
+                                }}
+                            </p>
+                            <Button as-child variant="outline" size="sm">
+                                <Link
+                                    :href="
+                                        show({
+                                            studio: studio.slug,
+                                            session: session.id,
+                                        })
+                                    "
+                                    :aria-label="
+                                        trans(
+                                            'Register for :class on :day at :time',
+                                            {
+                                                class: session.classTypeName,
+                                                day: day.label,
+                                                time: session.startsAt,
+                                            },
+                                        )
+                                    "
+                                >
+                                    {{ trans('Register') }}
+                                </Link>
+                            </Button>
+                        </template>
                     </li>
                 </ul>
             </section>

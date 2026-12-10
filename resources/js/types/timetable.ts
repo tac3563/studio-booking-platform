@@ -71,3 +71,19 @@ export type TeachingDay = {
     label: string;
     sessions: TeachingSession[];
 };
+
+export type RegisterSession = {
+    id: number;
+    classTypeName: string;
+    instructorName: string | null;
+    day: string;
+    startsAt: string;
+    capacity: number;
+    cancelled: boolean;
+};
+
+export type RegisterBooking = {
+    id: number;
+    name: string;
+    status: 'booked' | 'attended' | 'no_show';
+};
