@@ -16,6 +16,7 @@ use App\Http\Controllers\Studios\StudioMembershipController;
 use App\Http\Controllers\Studios\StudioSettingsController;
 use App\Http\Controllers\Timetable\ClassScheduleController;
 use App\Http\Controllers\Timetable\ClassScheduleEndController;
+use App\Http\Controllers\Timetable\ClassSessionCancellationController;
 use App\Http\Controllers\Timetable\ClassSessionController;
 use App\Http\Controllers\Timetable\ClassTypeController;
 use App\Http\Controllers\Waitlist\WaitlistEntryController;
@@ -92,6 +93,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('sessions', [ClassSessionController::class, 'index'])
                 ->can('manageTimetable', 'studio')
                 ->name('sessions.index');
+            Route::post('sessions/{session}/cancel', [ClassSessionCancellationController::class, 'store'])
+                ->can('manageTimetable', 'studio')
+                ->name('sessions.cancel');
 
             Route::post('schedules/{schedule}/end', [ClassScheduleEndController::class, 'store'])
                 ->can('manageTimetable', 'studio')
