@@ -2,6 +2,10 @@
 import { CalendarCheck } from '@lucide/vue';
 import { usePage } from '@inertiajs/vue3';
 
+defineProps<{
+    hideNameOnMobile?: boolean;
+}>();
+
 const name = usePage().props.name;
 </script>
 
@@ -13,6 +17,10 @@ const name = usePage().props.name;
         >
             <CalendarCheck class="size-5" />
         </span>
-        <span class="heading-xs whitespace-nowrap">{{ name }}</span>
+        <span
+            class="heading-xs whitespace-nowrap"
+            :class="{ 'hidden sm:inline': hideNameOnMobile }"
+            >{{ name }}</span
+        >
     </span>
 </template>
