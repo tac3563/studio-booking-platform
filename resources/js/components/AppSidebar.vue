@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
+    CalendarDays,
     Dumbbell,
     FolderGit2,
     LayoutGrid,
@@ -26,6 +27,7 @@ import {
 import { dashboard } from '@/routes';
 import { index as studioClassTypes } from '@/routes/studios/class-types';
 import { index as studioMembers } from '@/routes/studios/members';
+import { index as studioSchedules } from '@/routes/studios/schedules';
 import { edit as studioSettings } from '@/routes/studios/settings';
 import type { NavItem } from '@/types';
 
@@ -62,6 +64,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: trans('Class types'),
             href: studioClassTypes(studio.slug),
             icon: Dumbbell,
+        },
+        {
+            title: trans('Timetable'),
+            href: studioSchedules(studio.slug),
+            icon: CalendarDays,
         },
     ];
 });

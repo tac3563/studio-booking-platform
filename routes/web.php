@@ -7,6 +7,8 @@ use App\Http\Controllers\Studios\StudioController;
 use App\Http\Controllers\Studios\StudioInvitationController;
 use App\Http\Controllers\Studios\StudioMemberController;
 use App\Http\Controllers\Studios\StudioSettingsController;
+use App\Http\Controllers\Timetable\ClassScheduleController;
+use App\Http\Controllers\Timetable\ClassScheduleEndController;
 use App\Http\Controllers\Timetable\ClassTypeController;
 use App\Http\Middleware\SetCurrentStudio;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +54,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->only(['index', 'create', 'store', 'edit', 'update'])
                 ->parameters(['class-types' => 'classType'])
                 ->middleware('can:manageTimetable,studio');
+
+            Route::resource('schedules', ClassScheduleController::class)
+                ->only(['index', 'create', 'store'])
+                ->middleware('can:manageTimetable,studio');
+
+            Route::post('schedules/{schedule}/end', [ClassScheduleEndController::class, 'store'])
+                ->can('manageTimetable', 'studio')
+                ->name('schedules.end');
         });
 });
 

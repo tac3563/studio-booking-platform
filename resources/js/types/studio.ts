@@ -56,3 +56,18 @@ export type ClassTypeSummary = {
 export type ClassTypeDetails = ClassTypeSummary & {
     description: string | null;
 };
+
+export type ClassScheduleSummary = {
+    id: number;
+    classTypeName: string;
+    instructorName: string | null;
+    weekday: number;
+    startsAt: string;
+    startsOn: string;
+    endsOn: string | null;
+};
+
+export type ScheduleOption = {
+    id: number;
+    name: string;
+};
