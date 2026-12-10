@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
+import JoinStudio from '@/components/timetable/JoinStudio.vue';
 import TimetableFilters from '@/components/timetable/TimetableFilters.vue';
 import TimetableSessionCard from '@/components/timetable/TimetableSessionCard.vue';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ const props = defineProps<{
     filters: Filters;
     classTypes: ScheduleOption[];
     instructors: ScheduleOption[];
+    isMember: boolean;
 }>();
 
 function weekQuery(weekStart: string): Record<string, string> {
@@ -111,6 +113,16 @@ function weekQuery(weekStart: string): Record<string, string> {
             </div>
 
             <div class="row mt-8 flex flex-wrap">
+                <div class="w-full column lg:w-8/12">
+                    <JoinStudio
+                        :studio-slug="studio.slug"
+                        :studio-name="studio.name"
+                        :is-member="isMember"
+                    />
+                </div>
+            </div>
+
+            <div class="row mt-6 flex flex-wrap">
                 <div class="w-full column lg:w-8/12">
                     <TimetableFilters
                         :studio-slug="studio.slug"

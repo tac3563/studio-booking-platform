@@ -7,6 +7,7 @@ import { dashboard } from '@/routes';
 import { create } from '@/routes/studios';
 import { index as members } from '@/routes/studios/members';
 import { edit as settings } from '@/routes/studios/settings';
+import { show as timetable } from '@/routes/timetable';
 import type { StudioSummary } from '@/types';
 
 defineOptions({
@@ -73,16 +74,30 @@ defineProps<{
                     </span>
                 </div>
                 <nav
-                    v-if="studio.role === 'owner'"
                     :aria-label="trans(':name links', { name: studio.name })"
                     class="mt-auto flex flex-wrap gap-2"
                 >
                     <Button as-child variant="outline" size="sm">
+                        <Link :href="timetable(studio.slug)">{{
+                            trans('Timetable')
+                        }}</Link>
+                    </Button>
+                    <Button
+                        v-if="studio.role === 'owner'"
+                        as-child
+                        variant="outline"
+                        size="sm"
+                    >
                         <Link :href="settings(studio.slug)">{{
                             trans('Settings')
                         }}</Link>
                     </Button>
-                    <Button as-child variant="outline" size="sm">
+                    <Button
+                        v-if="studio.role === 'owner'"
+                        as-child
+                        variant="outline"
+                        size="sm"
+                    >
                         <Link :href="members(studio.slug)">{{
                             trans('Members')
                         }}</Link>
