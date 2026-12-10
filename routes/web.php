@@ -16,6 +16,7 @@ use App\Http\Controllers\Studios\StudioMembershipController;
 use App\Http\Controllers\Studios\StudioSettingsController;
 use App\Http\Controllers\Timetable\ClassScheduleController;
 use App\Http\Controllers\Timetable\ClassScheduleEndController;
+use App\Http\Controllers\Timetable\ClassSessionController;
 use App\Http\Controllers\Timetable\ClassTypeController;
 use App\Http\Controllers\Waitlist\WaitlistEntryController;
 use App\Http\Middleware\SetCurrentStudio;
@@ -87,6 +88,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::resource('schedules', ClassScheduleController::class)
                 ->only(['index', 'create', 'store'])
                 ->middleware('can:manageTimetable,studio');
+
+            Route::get('sessions', [ClassSessionController::class, 'index'])
+                ->can('manageTimetable', 'studio')
+                ->name('sessions.index');
 
             Route::post('schedules/{schedule}/end', [ClassScheduleEndController::class, 'store'])
                 ->can('manageTimetable', 'studio')

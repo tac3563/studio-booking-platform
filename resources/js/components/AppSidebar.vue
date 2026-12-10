@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookOpen,
     CalendarCheck,
+    CalendarClock,
     CalendarDays,
     Coins,
     Dumbbell,
@@ -32,6 +33,7 @@ import { index as studioClassTypes } from '@/routes/studios/class-types';
 import { index as studioCredits } from '@/routes/studios/credits';
 import { index as studioMembers } from '@/routes/studios/members';
 import { index as studioSchedules } from '@/routes/studios/schedules';
+import { index as studioSessions } from '@/routes/studios/sessions';
 import { edit as studioSettings } from '@/routes/studios/settings';
 import type { NavItem } from '@/types';
 
@@ -89,6 +91,11 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: trans('Timetable'),
             href: studioSchedules(studio.slug),
             icon: CalendarDays,
+        },
+        {
+            title: trans('Upcoming classes'),
+            href: studioSessions(studio.slug),
+            icon: CalendarClock,
         },
     ];
 });
