@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\StudioRole;
+use App\Models\Studio;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +47,10 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function memberOf(Studio $studio, StudioRole $role): User
 {
-    // ..
+    $user = User::factory()->create();
+    $studio->addMember($user, $role);
+
+    return $user;
 }
